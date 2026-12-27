@@ -2,8 +2,9 @@
 (() => {
   const c = window.PORTAL_CONFIG;
   const GRAPH = "https://graph.microsoft.com/v1.0";
-  const LOGIN = ["openid", "profile"];
   const DATA = ["https://graph.microsoft.com/Sites.Selected"];
+  // Izin SharePoint ikut diminta saat login, supaya admin TI cukup menyetujui satu kali.
+  const LOGIN = ["openid", "profile", ...DATA];
   let app, akun = null;
 
   async function token() {
