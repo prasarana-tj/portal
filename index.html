@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@azure/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://login.microsoftonline.com https://graph.microsoft.com; base-uri 'none'; form-action https://login.microsoftonline.com">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Portal prasarana Transjakarta</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="merek">Pengembangan Prasarana<small>Portal terintegrasi</small></div>
+  <div class="siapa" id="siapa" hidden><div><b id="nama"></b><small id="email"></small></div><button class="btn" id="keluar">Keluar</button></div>
+</div></header>
+<div class="strip" id="strip" aria-hidden="true"></div>
+<main><div class="in">
+  <div class="pesan" id="pesan" role="status" hidden><h2 id="pesan-judul"></h2><p id="pesan-isi"></p></div>
+  <section data-layar="publik" hidden>
+    <h1>Masuk dengan akun kantor untuk membuka dashboard</h1>
+    <p class="lead">Dashboard pekerjaan, KPI, dan suara halte hanya untuk akun Microsoft 365 @transjakarta.co.id yang diberi akses.</p>
+    <p class="aksi"><button class="btn" id="masuk">Masuk dengan Microsoft 365</button></p>
+    <div class="terbuka"><h2>Tanpa akun kantor</h2>
+      <div class="daftar"><a class="kartu" href="https://prasarana-tj.github.io/timesheet-maganghub/"><h3>Timesheet magang</h3><p class="mut">Untuk pemagang dan pembimbing, dengan kode akses pribadi.</p></a></div></div>
+  </section>
+  <section data-layar="dalam" hidden>
+    <h1>Dashboard prasarana</h1>
+    <p class="lead" id="memuat" hidden>Memuat data dari SharePoint…</p>
+    <div class="daftar" id="daftar"></div>
+  </section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="auth-m365.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

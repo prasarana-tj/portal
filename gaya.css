@@ -1,0 +1,20 @@
+:root{color-scheme:light dark;--ink:light-dark(#0B1B3A,#F1F4FA);--mut:light-dark(#4F5C73,#AEBBD0);--bg:light-dark(#F4F6FA,#0E1524);--card:light-dark(#fff,#172138);--line:light-dark(#D9E0EA,#2E3C5A);--act:light-dark(#234E9B,#9FC3EA);--actink:light-dark(#fff,#0B1B3A)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:17px/1.5 "PT Sans",Arial,sans-serif}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;letter-spacing:-.01em;text-wrap:balance;max-width:20em}h2{font-size:22px;line-height:1.2}h3{font-size:19px;line-height:1.25}
+:focus-visible{outline:3px solid #F58929;outline-offset:2px}
+.in{width:100%;max-width:1120px;margin:0 auto;padding-inline:max(4vw,16px)}
+.top{background:#0B1B3A;color:#fff}.top .in{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding-block:14px}
+.merek{margin-right:auto;font-weight:700;font-size:19px;line-height:1.2}.merek small,.siapa small{display:block;font-weight:400;font-size:14px;color:#9FC3EA}
+.siapa{display:flex;gap:16px;align-items:center;line-height:1.2;min-width:0;overflow-wrap:anywhere}
+.strip{display:flex;height:6px}.strip i{flex:1}
+main{flex:1;padding-block:clamp(32px,5vw,64px)}.lead{color:var(--mut);max-width:60ch;margin-top:12px}.mut{color:var(--mut)}.kecil{font-size:14px;color:var(--mut)}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 20px;border:1px solid var(--act);border-radius:8px;background:var(--act);color:var(--actink);font:inherit;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}.top .btn{min-height:44px;background:transparent;border-color:#9FC3EA;color:#fff}
+.aksi{margin-top:26px}
+.pesan{border:1px solid var(--line);border-left:6px solid var(--act);border-radius:12px;background:var(--card);padding:16px 20px;margin-bottom:28px}
+.daftar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.kartu{display:grid;gap:8px;align-content:start;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;text-decoration:none}
+a.kartu h3{color:var(--act);text-decoration:underline;text-underline-offset:3px}a.kartu:hover{border-color:var(--act)}.kondisi{font-weight:700}
+.terbuka{margin-top:clamp(36px,5vw,56px)}
