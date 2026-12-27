@@ -52,7 +52,7 @@
       return akun && { nama: akun.name || akun.username, email: akun.username };
     },
 
-    masuk: () => app.loginRedirect({ scopes: LOGIN, domainHint: c.domain, prompt: "select_account" }),
+    masuk: () => app.loginRedirect({ scopes: LOGIN, prompt: "select_account" }),
     keluar: () => { sessionStorage.removeItem("izin-diminta"); return app.logoutRedirect({ account: akun }); },
 
     async baris() {
