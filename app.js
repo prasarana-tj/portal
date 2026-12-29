@@ -68,6 +68,7 @@
     $("#siapa").hidden = false; $("#nav").hidden = false;
     addEventListener("popstate", arahkan);
     for (const n of document.querySelectorAll("#nav a, #ke-beranda")) n.addEventListener("click", buka(n.href));
+    Halte.siapkanData(PORTAL_CONFIG);
     await arahkan();
   }
 
@@ -82,6 +83,7 @@
   async function mulai() {
     const tombol = $("#masuk");
     if (!Masuk.siap()) { lihat("publik"); tombol.disabled = true; return pesan("Login belum aktif", "Client ID dari Microsoft Entra ID belum diisi di config.js."); }
+    Halte.siapkanAlat();
     let orang = null;
     try { orang = await Masuk.mulai(); } catch (e) { gagalMasuk(e); }
     tombol.addEventListener("click", async () => { tombol.disabled = true; pesan(); try { await Masuk.masuk(); } catch (e) { gagalMasuk(e); tombol.disabled = false; } });

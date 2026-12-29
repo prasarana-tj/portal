@@ -3,15 +3,13 @@
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:17px/1.5 "PT Sans",Arial,sans-serif}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.8vw,42px);line-height:1.08;letter-spacing:-.012em;text-wrap:balance}h2{font-size:22px;line-height:1.2}h3{font-size:19px;line-height:1.25}
 :focus-visible{outline:3px solid #2A66C8;outline-offset:2px}.top :focus-visible{outline-color:#fff}
-.in{width:100%;max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}.mut{color:var(--mut)}
+.in{width:100%;max-width:1360px;margin:0 auto;padding-inline:32px}.mut{color:var(--mut)}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border:2px solid var(--act);border-radius:8px;background:var(--act);color:var(--actink);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}.btn.g{background:transparent;color:var(--act)}.btn:hover{text-decoration:underline}.btn:disabled{opacity:.5;cursor:default}
-/* kepala */
-.top{background:#0B1B3A;color:#fff}.kepala{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding-block:14px}
-.merek{flex:1 1 240px;color:#fff;text-decoration:none}.merek b{display:block;font-size:22px;line-height:1.15}.merek small,.siapa small{display:block;font-size:15px;line-height:1.25;color:#9FC3EA}
-.siapa{display:flex;gap:16px;align-items:center;line-height:1.2;overflow-wrap:anywhere}.top .btn{min-height:44px;flex:none;border:1px solid #3F5F95;background:transparent;color:#fff}.logo{height:54px;width:auto;flex:none}
-.top nav{display:flex;overflow-x:auto;scrollbar-width:none}.top nav a{position:relative;flex:none;color:#fff;text-decoration:none;font-size:16px;padding:27px 26px 12px 0}.top nav a:hover{text-decoration:underline}
-.top nav a::before{content:"";position:absolute;left:0;right:0;top:13px;height:4px;background:#3B5C92}.top nav a:last-child::before{right:auto;width:16px}
-.top nav a::after{content:"";position:absolute;left:0;top:6px;width:18px;height:18px;border-radius:50%;border:4px solid #9FC3EA;background:#0B1B3A}.top nav a[aria-current]{font-weight:700}.top nav a[aria-current]::after{background:#FDCB1C;border-color:#fff}
+/* kepala: satu baris tipis untuk seluruh portal */
+.top{background:#0B1B3A;color:#fff}.kepala{display:flex;align-items:center;gap:0 32px;min-height:64px}
+.merek{flex:none;padding-block:8px;color:#fff;text-decoration:none;line-height:1.2}.merek b{display:block;font-size:18px}.merek small,.siapa small{display:block;font-size:14px;line-height:1.25;color:#9FC3EA}
+.top nav{display:flex;gap:24px;align-self:stretch}.top nav a{display:flex;align-items:center;padding-block:4px 0;border-bottom:4px solid transparent;color:#C7D4EA;text-decoration:none;font-size:16px;white-space:nowrap}.top nav a:hover{color:#fff;text-decoration:underline}.top nav a[aria-current]{color:#fff;font-weight:700;border-color:#FDCB1C}
+.siapa{display:flex;gap:16px;align-items:center;margin-left:auto;font-size:15px;line-height:1.2;overflow-wrap:anywhere}.top .btn{min-height:44px;padding:0 14px;flex:none;border:1px solid #3F5F95;background:transparent;color:#fff;font-size:15px}.logo{height:46px;width:auto;flex:none}.siapa[hidden]~.logo{margin-left:auto}
 .strip{display:flex;height:6px;flex:none}.strip i{flex:1}
 main{flex:1;display:flex;flex-direction:column}main>section{flex:1}
 .hero,.masuk{background:#12284F;color:#fff}.hero .in{padding-block:clamp(22px,3vw,38px)}.hero .lead,.masuk .lead{color:#C3D3EC;margin-top:10px}
@@ -24,7 +22,14 @@ main{flex:1;display:flex;flex-direction:column}main>section{flex:1}
 .kartu{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .baris{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 20px;gap:4px 28px;align-items:center;padding:16px 18px;color:var(--ink);text-decoration:none}.baris+.baris{border-top:1px solid var(--line)}.baris h2{font-size:19px}.baris p{color:var(--mut);font-size:16px}
 a.baris:hover{background:var(--soft)}a.baris:hover h2{text-decoration:underline}a.baris:focus-visible{outline-offset:-3px}.panah{color:var(--act);font-size:22px;line-height:1}
-@media(max-width:760px){.masuk .in{grid-template-columns:minmax(0,1fr)}.siapa{order:3;width:100%;justify-content:space-between}.logo{height:44px}}
-@media(max-width:560px){.baris{grid-template-columns:minmax(0,1fr) 20px}.baris .isi{grid-column:1}.panah{grid-column:2;grid-row:1}.merek b{font-size:19px}}
-/* Voice of Halte membawa logo dan garis koridornya sendiri */
-.di-halte .strip,.di-halte .kepala .logo{display:none}
+@media(max-width:760px){.masuk .in{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.baris{grid-template-columns:minmax(0,1fr) 20px}.baris .isi{grid-column:1}.panah{grid-column:2;grid-row:1}}
+@media(max-width:900px){.kepala{flex-wrap:wrap;gap:0 20px}.merek{flex:0 1 calc(100% - 90px)}.logo{order:1;height:42px;margin-left:auto}.top nav{order:3;min-height:44px}.siapa{order:4;margin-block:0 8px}.siapa>div{text-align:right}}
+@media(max-width:720px){.in{padding-inline:16px}.kepala{gap:0 16px}.merek b{font-size:17px}.top nav{gap:18px}.siapa>div{display:none}body:not(.di-halte) .siapa:not([hidden]){display:contents}body:not(.di-halte) .siapa>div{display:block;order:5;width:100%;text-align:left;padding-bottom:10px}body:not(.di-halte) .siapa .btn{order:4;margin-left:auto}}
+/* Voice of Halte: judul ringkas di bawah baris portal, tanpa logo dan label kedua, tepinya sama dengan isi halaman */
+.di-halte #strip,.di-halte .pg .atas :is(.rb,.lg){display:none}
+.di-halte .top{border-bottom:1px solid #263A63}
+.di-halte .pg .atas,.di-halte .pg .lekat{padding-inline:max(32px,calc((100% - 1296px)/2))}
+.di-halte .pg .atas{display:block;padding-block:16px 14px}.di-halte .pg .atas>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 18px;align-items:baseline}
+.di-halte .pg .atas h1{font-size:32px;padding:0}.di-halte .pg .atas .tag{margin:0;padding:0;font-size:19px}.di-halte .pg .atas .m{grid-column:1/-1;margin:0}
+@media(max-width:720px){.di-halte .pg .atas,.di-halte .pg .lekat{padding-inline:16px}.di-halte .pg .atas>div{display:block}.di-halte .pg .atas h1{font-size:28px}.di-halte .pg .atas .m{margin-top:4px}}

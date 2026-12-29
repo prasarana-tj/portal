@@ -94,21 +94,31 @@
     Masuk.baris(nama.suara).then(susun).catch(e => { if (e.message === "AKSES" || e.message === "TIDAK_ADA") return {}; throw e; })
   ]);
 
-  window.Halte = {
-    lupakan() { terpasang = false; },
-    async buka({ skrip: alamat, sharepoint }) {
-      if (terpasang) return;
-      const [[umum, khusus]] = await Promise.all([alamat ? dariSkrip(alamat) : dariSharePoint(sharepoint.halte), siapkanAlat()]);
-      for (const [id, kolom] of Object.entries(khusus)) {
-        const t = umum[id]; if (!t) continue;
-        for (const [k, nilai] of Object.entries(kolom)) {
-          const i = t.kolom.indexOf(k);
-          if (i < 0 || nilai.length !== t.isi.length) throw new Error("DATA_RUSAK");
-          t.isi.forEach((r, n) => { r[i] = nilai[n]; });
-        }
+  // Data hanya disimpan di memori tab ini, tidak di penyimpanan browser. Kegagalan tidak disimpan, supaya bisa dicoba lagi.
+  let data = null;
+  const ambil = c => data ??= (async () => {
+    const [umum, khusus] = await (c.skrip ? dariSkrip(c.skrip) : dariSharePoint(c.sharepoint.halte));
+    for (const [id, kolom] of Object.entries(khusus)) {
+      const t = umum[id]; if (!t) continue;
+      for (const [k, nilai] of Object.entries(kolom)) {
+        const i = t.kolom.indexOf(k);
+        if (i < 0 || nilai.length !== t.isi.length) throw new Error("DATA_RUSAK");
+        t.isi.forEach((r, n) => { r[i] = nilai[n]; });
       }
-      if (!Object.keys(umum).length) throw new Error("BELUM_ADA");
-      if (!umum.teks) throw new Error("DATA_RUSAK");
+    }
+    if (!Object.keys(umum).length) throw new Error("BELUM_ADA");
+    if (!umum.teks) throw new Error("DATA_RUSAK");
+    return umum;
+  })().catch(e => { data = null; throw e; });
+
+  window.Halte = {
+    // Dipanggil lebih awal supaya halaman cepat terbuka. Galat di sini diabaikan; buka() mencoba lagi dan menampilkannya.
+    siapkanAlat() { siapkanAlat().catch(() => {}); },
+    siapkanData(c) { if (c.skrip) ambil(c).catch(() => {}); },
+    async buka(c) {
+      if (terpasang) return;
+      const [umum] = await Promise.all([ambil(c), siapkanAlat()]);
+      if (terpasang) return;
       pasang(document.querySelector("#halte-isi"), umum);
       terpasang = true;
     }
