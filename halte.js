@@ -52,6 +52,12 @@
   function pasang(wadah, data) {
     pengamat?.disconnect();
     wadah.replaceChildren(...bersih(data.teks.badan));
+    // Pengaman: data uji tidak boleh terbaca sebagai data asli. Hilang sendiri setelah data asli masuk.
+    if (Object.values(data).some(t => Array.isArray(t.isi) && t.isi.some(r => r.some(v => /^Halte Contoh \d+$/.test(v))))) {
+      const p = document.createElement("p"); p.setAttribute("role", "alert");
+      p.style.cssText = "margin:0;padding:14px 32px;background:#FFF1C2;color:#0B1B3A;font-weight:700;text-align:center";
+      p.textContent = "Sebagian besar angka di halaman ini masih data contoh. Jangan dipakai. Data asli sedang disiapkan."; wadah.prepend(p);
+    }
     const gambar = new Map(); let siap = false;
     const satu = nama => {
       for (const el of wadah.querySelectorAll(`[data-draw="${nama}"]`)) {
