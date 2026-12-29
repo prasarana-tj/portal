@@ -7,8 +7,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Portal prasarana Transjakarta</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=20261229l">
-<link rel="stylesheet" href="voh.css?v=20261229l">
+<link rel="stylesheet" href="gaya.css?v=20261229m">
+<link rel="stylesheet" href="voh.css?v=20261229m">
+<link rel="stylesheet" href="voh-portal.css?v=20261229m">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -32,26 +33,30 @@
   </div></section>
   <section data-layar="dalam" hidden>
     <div class="hero"><div class="in">
-      <h1>Dashboard prasarana</h1><p class="lead">Pilih dashboard yang ingin dibuka.</p>
+      <h1>Dashboard prasarana</h1>
     </div></div>
     <div class="in badan">
       <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
-      <p class="mut" id="memuat" hidden>Memuat data dari SharePoint…</p>
       <div class="kartu dash" id="daftar"></div>
+      <p class="mut" id="memuat" role="status" hidden>Memeriksa pembaruan…</p>
     </div>
   </section>
   <section data-layar="halte" hidden>
-    <div class="in badan" id="halte-info">
-      <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
-      <p class="mut" id="halte-memuat" hidden>Memuat data. Saat pertama dibuka bisa perlu sekitar 10 detik.</p>
+    <div id="halte-info">
+      <div class="rangka" id="halte-memuat" hidden>
+        <div class="hero"><div class="in" role="status"><b>Memuat data…</b><p>Saat pertama dibuka bisa perlu sekitar 10 detik.</p></div></div>
+        <div class="in rk-a" aria-hidden="true"><i style="--w:min(420px,80%);--t:28px"></i><i style="--t:72px"></i><i style="--w:55%"></i></div>
+        <div class="rk-b" aria-hidden="true"><div><i style="--t:44px"></i><i style="--t:44px"></i><i style="--t:44px"></i><i style="--t:44px"></i></div><div class="pt"></div><div><i style="--t:42px"></i><i></i><i style="--w:70%"></i><i></i><i style="--w:55%"></i><i></i><i style="--w:40%"></i></div></div>
+      </div>
+      <div class="in badan"><div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div></div>
     </div>
     <div id="halte-isi"></div>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
-<script src="config.js?v=20261229l"></script>
-<script src="auth-m365.js?v=20261229l"></script>
-<script src="halte.js?v=20261229l"></script>
-<script src="app.js?v=20261229l"></script>
+<script src="config.js?v=20261229m"></script>
+<script src="auth-m365.js?v=20261229m"></script>
+<script src="halte.js?v=20261229m"></script>
+<script src="app.js?v=20261229m"></script>
 </body>
 </html>

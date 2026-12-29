@@ -91,6 +91,37 @@
     lepas.signal.addEventListener("abort", () => { ubah.disconnect(); ukuran.disconnect(); cancelAnimationFrame(bingkai); });
   }
 
+  // Isi penting dulu: tabel panjang, catatan, dan rincian uji dibuka saat diperlukan. Tidak ada isi yang dihapus.
+  const buat = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks) e.textContent = teks; return e; };
+  function lipat(judul, isi, saatBuka) {
+    const d = buat("details", "lipat"); isi[0].before(d); d.append(buat("summary", "", judul), ...isi);
+    if (saatBuka) d.addEventListener("toggle", () => { if (d.open) saatBuka(); });
+  }
+  function ringkas(wadah, satu) {
+    // Dari kepala halaman langsung ke pencarian halte atau rekomendasi, tanpa menggulir.
+    const atas = wadah.querySelector(".atas .m"), langkah = wadah.querySelector("#langkah");
+    if (atas) {
+      const p = buat("div", "pintas"), cari = buat("button", "", "Cari halte"); cari.type = "button";
+      cari.addEventListener("click", () => { const i = wadah.querySelector("[data-draw=cari] input"); if (!i) return; i.focus({ preventScroll: true }); i.scrollIntoView({ block: "center" }); });
+      p.append(cari);
+      if (langkah) { const r = buat("button", "g", "Lihat rekomendasi"); r.type = "button"; r.addEventListener("click", () => langkah.scrollIntoView()); p.append(r); }
+      atas.after(p);
+    }
+    for (const isi of wadah.querySelectorAll("table.rj tbody")) {
+      const t = isi.closest("table"), n = isi.rows.length; if (n <= 7) continue;
+      const b = buat("button", "kcl semua"); b.type = "button";
+      const atur = pendek => { t.classList.toggle("pendek", pendek); b.textContent = pendek ? `Tampilkan semua ${n} halte` : "Ringkas"; b.setAttribute("aria-expanded", String(!pendek)); };
+      b.addEventListener("click", () => { const tutup = !t.classList.contains("pendek"); atur(tutup); if (tutup) b.scrollIntoView({ block: "center" }); });
+      atur(true); t.parentElement.after(b);
+    }
+    for (const p of wadah.querySelectorAll(".bg p.m")) {
+      if (p.textContent.length < 220 || p.closest("details,li,#uji") || p.previousElementSibling?.matches("h2,h3")) continue;
+      lipat("Cara membaca angka ini", [p]);
+    }
+    const uji = [...wadah.querySelectorAll("#uji > .dua, #uji > .tiga")];
+    if (uji.length) lipat("Lihat cara dan hasil ujinya", uji, () => satu("uiv"));
+  }
+
   let pengamat = null, terpasang = false;
   function pasang(wadah, data) {
     pengamat?.disconnect();
@@ -121,7 +152,7 @@
       draw(nama, f) { if (f) gambar.set(nama, f); else if (siap && gambar.has(nama)) satu(nama); }
     };
     window.VoHGambar(dash, { use: async n => n === "downloads" ? unduh : null }, data.teks);
-    siap = true; semua();
+    siap = true; semua(); ringkas(wadah, satu);
     let lebar = wadah.clientWidth, jeda = 0;
     pengamat = new ResizeObserver(() => { const l = wadah.clientWidth; if (!l || l === lebar) return; clearTimeout(jeda); jeda = setTimeout(() => { lebar = l; semua(); }, 150); });
     pengamat.observe(wadah);

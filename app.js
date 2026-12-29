@@ -5,7 +5,7 @@
 
   const el = (tag, teks, kelas) => { const e = document.createElement(tag); if (teks) e.textContent = teks; if (kelas) e.className = kelas; return e; };
   const lihat = id => { for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id; };
-  const pesan = (judul, isi) => { for (const p of document.querySelectorAll("[data-pesan]")) { p.hidden = !judul; p.children[0].textContent = judul || ""; p.children[1].textContent = isi || ""; } };
+  const pesan = (judul, isi) => { for (const p of document.querySelectorAll("[data-pesan]")) { p.hidden = !judul; p.children[0].textContent = judul || ""; p.children[1].textContent = isi || ""; p.children[2]?.remove(); } };
 
   const tautan = v => { const u = v && typeof v === "object" ? v.Url : v; try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch { return null; } };
   const tanggal = v => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? "Data per " + d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }) : ""; };
@@ -42,7 +42,11 @@
     }
   }
 
-  const gagalData = e => { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."])); if (e.message === "TIDAK_TERDAFTAR") for (const p of document.querySelectorAll("[data-pesan] p")) p.textContent += $("#email").textContent + "."; console.error(e); };
+  const gagalData = e => { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."])); if (e.message === "TIDAK_TERDAFTAR") for (const p of document.querySelectorAll("[data-pesan] p")) p.textContent += $("#email").textContent + ".";
+    // Galat yang bisa hilang sendiri diberi tombol, supaya tidak perlu memuat ulang seluruh halaman.
+    if (!["IZIN", "TIDAK_ADA", "BELUM_ADA", "TIDAK_TERDAFTAR", "LOGIN", "SKRIP"].includes(e.message)) for (const p of document.querySelectorAll("[data-layar] .badan [data-pesan]")) { const b = el("button", "Coba lagi", "btn"); b.type = "button"; b.addEventListener("click", arahkan); p.append(b); }
+    console.error(e);
+  };
 
   // Alamat menentukan layar: ?d=halte membuka Voice of Halte, selain itu daftar dashboard.
   let giliran = 0;
