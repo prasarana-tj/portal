@@ -59,7 +59,7 @@
   async function arahkan() {
     const d = new URLSearchParams(location.search).get("d"), halte = d === "halte", kelola = d === "akses", c = PORTAL_CONFIG.sharepoint, ini = ++giliran;
     pesan(); scrollTo(0, 0);
-    if (status && !status.terdaftar) { $("#nav").hidden = true; document.body.classList.remove("di-halte"); lihat("minta"); return Akses.layarMinta(status); }
+    if (status && !status.terdaftar) { $("#nav").hidden = true; document.body.classList.remove("di-halte"); lihat("publik"); return Akses.layarMinta(status, orang.email); }
     lihat(halte ? "halte" : kelola ? "kelola" : "dalam");
     for (const a of document.querySelectorAll("#nav a")) if ((new URL(a.href).searchParams.get("d") || "") === (d || "")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     // Kepala mengikuti halaman, seperti di Timesheet: judul halaman, lalu menunya sendiri.
@@ -129,20 +129,34 @@
 
   function gagalMasuk(e) {
     console.error(e);
-    const t = String((e && (e.errorMessage || e.message)) || "");
+    const t = String((e && (e.errorMessage || e.message)) || ""), nomor = (t.match(/AADSTS\d+/) || [e && e.errorCode || ""])[0];
     if (/AADSTS50105/.test(t)) pesan("Akun Anda belum terdaftar untuk portal ini", "Minta pengelola portal menambahkan akun Anda.");
-    else if (/access_denied|AADSTS65004/.test(t)) pesan("Login dibatalkan", "Tekan tombol masuk untuk mencoba lagi.");
-    else pesan("Login belum berhasil", "Coba lagi. Bila berulang, kirim kode ini ke TI: " + ((t.match(/AADSTS\d+/) || [e && e.errorCode || "tidak diketahui"])[0]));
+    else if (/AADSTS(65001|90094|90095)/.test(t)) pesan("Akun ini belum diizinkan TI", `Masuk dengan kode lewat email dulu. (${nomor})`);
+    else if (/access_denied|AADSTS65004|user_cancelled/.test(t + nomor)) pesan("Login dibatalkan", "Tekan lagi tombolnya, atau pakai kode lewat email.");
+    else pesan("Login Microsoft 365 belum berhasil", "Coba lagi, atau pakai kode lewat email." + (nomor ? ` (${nomor})` : ""));
   }
 
   async function mulai() {
-    const tombol = $("#masuk");
-    if (!Masuk.siap()) { lihat("publik"); tombol.disabled = true; return pesan("Login belum aktif", "Client ID dari Microsoft Entra ID belum diisi di config.js."); }
+    if (!Masuk.siap()) { Akses.siapkanPublik(); lihat("publik"); $("#masuk").disabled = true; return pesan("Login belum aktif", "Client ID dari Microsoft Entra ID belum diisi di config.js."); }
+    // Kembali dari Microsoft: tampilkan bahwa login sedang diperiksa, bukan halaman kosong.
+    if (/[#&]code=/.test(location.hash) && !Masuk.jendelaKecil()) { lihat("publik"); Akses.tunggu("Sedang masuk…", "Akun Microsoft sedang diperiksa."); }
     Halte.siapkanAlat();
-    try { orang = await Masuk.mulai(); } catch (e) { gagalMasuk(e); }
-    tombol.addEventListener("click", async () => { tombol.disabled = true; pesan(); try { await Masuk.masuk(); } catch (e) { gagalMasuk(e); tombol.disabled = false; } });
+    let galat = null;
+    try { orang = await Masuk.mulai(); } catch (e) { galat = e; }
+    let ke = 0;
+    const masuk = async () => {
+      const ini = ++ke; pesan();
+      if (Masuk.pakaiJendela()) Akses.tunggu("Lanjutkan di jendela Microsoft", "Pilih akun kantor Anda di jendela kecil yang terbuka.", true);
+      else Akses.tunggu("Membuka Microsoft…", "Setelah masuk, Anda kembali ke portal ini.");
+      try { const o = await Masuk.masuk(); if (o && !orang) { orang = o; localStorage.removeItem("portal-ajuan"); await dalam(); } }
+      catch (e) { if (ini === ke && !orang) { Akses.buka("pintu-utama", false); gagalMasuk(e); } }
+    };
+    for (const id of ["#masuk", "#ulang-ms"]) $(id).addEventListener("click", masuk);
+    $("#batal-ms").addEventListener("click", () => { ke++; Akses.buka("pintu-utama", false); $("#masuk").focus(); });
+    // Kembali ke halaman ini lewat tombol mundur di ponsel: jangan tertahan di layar menunggu.
+    addEventListener("pageshow", e => { if (e.persisted && !orang) Akses.buka("pintu-utama", false); });
     $("#keluar").addEventListener("click", () => Masuk.keluar());
-    if (orang) await dalam(); else { Akses.siapkanPublik(); lihat("publik"); }
+    if (orang) await dalam(); else { lihat("publik"); Akses.siapkanPublik(); if (galat) gagalMasuk(galat); }
   }
   mulai();
 })();

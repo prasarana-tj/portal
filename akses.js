@@ -2,10 +2,11 @@
 // Semua izin diperiksa oleh script Google. Halaman ini hanya menampilkan hasilnya.
 (() => {
   const $ = s => document.querySelector(s);
-  const IZIN = [["halte", "Voice of Halte"], ["komentar", "Isi komentar pelanggan"], ["timesheet", "Timesheet"]];
+  const IZIN = [["halte", "Voice of Halte"], ["komentar", "Isi komentar pelanggan"], ["timesheet", "Timesheet (pembimbing)"]];
   const PESAN = {
     EMAIL: "Periksa lagi alamat emailnya.", EMAIL_KANTOR: "Pakai alamat email @transjakarta.co.id.",
     ISIAN: "Lengkapi nama, divisi, dan alasannya.", BATAS: "Terlalu banyak percobaan. Coba lagi satu jam lagi.",
+    SURAT: "Email kode belum bisa dikirim. Coba lagi sebentar.",
     KODE_SALAH: "Kodenya belum cocok. Periksa lagi 6 angka di email.", KODE_HABIS: "Kode sudah tidak berlaku. Minta kode baru.",
     SUDAH_TERTAUT: "Email itu sudah tertaut ke akun Microsoft 365 lain. Hubungi pengelola portal.", SUDAH_ADA: "Orang itu sudah terdaftar.",
     IZIN_KOSONG: "Pilih minimal satu dashboard.", TIDAK_ADA: "Data ini sudah berubah. Muat ulang halaman.",
@@ -30,37 +31,79 @@
     const b = f.querySelector("button[type=submit]"), m = f.querySelector(".galat");
     f.addEventListener("submit", async e => {
       e.preventDefault(); if (b.disabled) return;
-      const teks = b.textContent; m.textContent = ""; b.disabled = true; b.textContent = "Menunggu…";
+      const teks = b.textContent; m.textContent = ""; b.disabled = true; b.textContent = b.dataset.tunggu || "Menunggu…";
       try { await jalankan(Object.fromEntries(new FormData(f)), f); } catch (x) { console.error(x); m.textContent = kata(x); }
       finally { b.disabled = false; b.textContent = teks; }
     });
   }
 
+  // Papan masuk: satu panel tampil pada satu waktu, dan Kembali selalu menuju panel sebelumnya.
+  let panel = "pintu-utama", awal = "pintu-utama"; const mundur = new Map();
+  function buka(id, fokus = true) {
+    panel = id; for (const p of document.querySelectorAll(".pintu .lis")) p.hidden = p.id !== id;
+    $("#balik").hidden = id === awal || id === "pintu-tunggu" || id === "minta-tunggu"; $("#papan-nama").hidden = !$("#balik").hidden;
+    $(".masuk").classList.toggle("langkah", id !== "pintu-utama");
+    if (!fokus) return;
+    const w = $("#" + id), i = [...w.querySelectorAll("input")].find(x => x.offsetParent), t = w.querySelector("h2");
+    if (i) i.focus(); else { t.tabIndex = -1; t.focus(); }
+  }
+  // Layar menunggu. Dengan tombol hanya selama jendela Microsoft masih terbuka.
+  function tunggu(judul, isi, tombol) { $("#tunggu-judul").textContent = judul; $("#tunggu-isi").textContent = isi; $("#tunggu-tombol").hidden = !tombol; buka("pintu-tunggu"); }
+  const simpan = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} }, baca = k => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+
   // Dua langkah kode email: dipakai untuk masuk, dan untuk menautkan akun 365 ke email kantor.
-  function kodeEmail(wadah, selesai) {
-    const satu = wadah.querySelector("[data-langkah=email]"), dua = wadah.querySelector("[data-langkah=kode]"); let email = "";
-    const ke = (n, fokus = true) => { satu.hidden = n !== 1; dua.hidden = n !== 2; if (fokus) (n === 1 ? satu : dua).querySelector("input").focus(); };
-    formulir(satu, async v => { email = v.email.trim(); await kirim({ aksi: "kode", email }); dua.querySelector("b").textContent = email; dua.reset(); ke(2); });
-    formulir(dua, async v => { await selesai(email, v.kode); });
-    dua.querySelector("[data-ganti]").addEventListener("click", () => { dua.querySelector(".galat").textContent = ""; ke(1); });
+  // Langkah kedua diingat di tab ini, supaya membuka aplikasi email di ponsel tidak mengulang dari awal. Kodenya tidak disimpan.
+  function kodeEmail(wadah, ingat, selesai) {
+    const satu = wadah.querySelector("[data-langkah=email]"), dua = wadah.querySelector("[data-langkah=kode]"), ulang = dua.querySelector("[data-ulang]"), kabarKode = dua.querySelector("[data-kabar-kode]"), isian = dua.elements.kode;
+    let email = "", lagi = 0, jam = 0;
+    const ke = n => { satu.hidden = n !== 1; dua.hidden = n !== 2; };
+    const hitung = () => { clearTimeout(jam); const s = Math.ceil((lagi - Date.now()) / 1000); ulang.disabled = s > 0; ulang.textContent = s > 0 ? `Kirim ulang (${s} dtk)` : "Kirim ulang"; if (s > 0) jam = setTimeout(hitung, 1000); };
+    const langkahDua = () => { dua.querySelector("b").textContent = email; dua.reset(); dua.querySelector(".galat").textContent = kabarKode.textContent = ""; ke(2); hitung(); };
+    const terkirim = () => { lagi = Date.now() + 60000; sessionStorage.setItem(ingat, JSON.stringify({ email, lagi, x: Date.now() + 600000 })); };
+    formulir(satu, async v => { email = v.email.trim(); await kirim({ aksi: "kode", email }); terkirim(); langkahDua(); buka(wadah.id); });
+    formulir(dua, async v => {
+      try { await selesai(email, v.kode); sessionStorage.removeItem(ingat); tunggu("Sedang masuk…", "Portal sedang dibuka."); location.reload(); }
+      catch (e) { setTimeout(() => { isian.focus(); isian.select(); }); throw e; }
+    });
+    isian.addEventListener("input", () => { if (isian.value.replace(/\D/g, "").length === 6) dua.requestSubmit(); });
+    ulang.addEventListener("click", async () => {
+      ulang.disabled = true; kabarKode.textContent = "Mengirim…";
+      try { await kirim({ aksi: "kode", email }); terkirim(); kabarKode.textContent = "Pakai kode yang terbaru."; dua.querySelector(".galat").textContent = ""; isian.value = ""; isian.focus(); }
+      catch (e) { console.error(e); kabarKode.textContent = kata(e); }
+      hitung();
+    });
+    mundur.set(wadah.id, () => { if (dua.hidden) return false; sessionStorage.removeItem(ingat); ke(1); buka(wadah.id); return true; });
+    try { const v = JSON.parse(sessionStorage.getItem(ingat)); if (v && v.x > Date.now()) { ({ email, lagi } = v); satu.elements.email.value = email; langkahDua(); return true; } } catch {}
+    return false;
   }
 
+  let siapPapan = false;
+  function siapkanPapan() {
+    if (siapPapan) return; siapPapan = true;
+    for (const b of document.querySelectorAll("[data-pintu]")) b.addEventListener("click", () => buka(b.dataset.pintu));
+    $("#balik").addEventListener("click", () => { if (!mundur.get(panel)?.()) buka(awal); });
+  }
   function siapkanPublik() {
-    const k = $("#pintu-kode"), a = $("#pintu-ajukan"), buka = w => { for (const x of [$("#pintu-utama"), k, a]) x.hidden = x !== w; w.querySelector("input,button")?.focus(); };
-    $("#pakai-kode").addEventListener("click", () => buka(k));
-    for (const b of document.querySelectorAll("[data-pintu]")) b.addEventListener("click", () => buka($("#" + b.dataset.pintu)));
-    kodeEmail(k, async (email, kode) => { const r = await kirim({ aksi: "masuk", email, kode }); Masuk.simpanSesi(r); location.reload(); });
-    formulir(a.querySelector("form"), async (v, f) => { await kirim({ aksi: "ajukan", ...v }); f.replaceChildren(el("p", "Permintaan terkirim. Setelah pengelola menyetujuinya, masuk dengan kode ke email itu.", { role: "status" })); });
+    const a = $("#pintu-ajukan"), lama = baca("portal-ajuan");
+    siapkanPapan(); $("#ajuan-lama").hidden = !lama; $("#ajuan-lama b").textContent = lama;
+    $("#pakai-kode").addEventListener("click", () => buka("pintu-kode"));
+    const lanjut = kodeEmail($("#pintu-kode"), "portal-kode", async (email, kode) => { Masuk.simpanSesi(await kirim({ aksi: "masuk", email, kode })); simpan("portal-ajuan"); });
+    formulir(a.querySelector("form"), async (v, f) => { await kirim({ aksi: "ajukan", ...v }); simpan("portal-ajuan", v.email.trim()); f.reset(); $("#pintu-terkirim b").textContent = v.email.trim(); buka("pintu-terkirim"); });
+    buka(lanjut ? "pintu-kode" : "pintu-utama", lanjut);
   }
 
-  // Akun 365 yang belum terdaftar: minta akses, atau buktikan email kantor yang sudah terdaftar.
+  // Akun 365 yang belum terdaftar: buktikan email kantor yang sudah terdaftar, atau minta akses.
   let siapMinta = false;
-  function layarMinta(status) {
-    const f = $("#minta-form"), t = $("#minta-tunggu");
-    f.hidden = status.menunggu; t.hidden = !status.menunggu; $("#minta-taut").hidden = status.tamu;
-    if (siapMinta) return; siapMinta = true;
-    formulir(f, async v => { await minta("ajukan", v); f.hidden = true; t.hidden = false; });
-    kodeEmail($("#minta-taut"), async (email, kode) => { await minta("tautkan", { email, kode }); location.reload(); });
+  function layarMinta(status, email) {
+    siapkanPapan(); for (const b of document.querySelectorAll("[data-akun]")) b.textContent = email;
+    awal = status.tamu ? "pintu-minta" : "pintu-belum"; let lanjut = false;
+    if (!siapMinta) {
+      siapMinta = true;
+      formulir($("#minta-form"), async v => { await minta("ajukan", v); buka("minta-tunggu"); });
+      lanjut = kodeEmail($("#minta-taut"), "portal-taut", (email, kode) => minta("tautkan", { email, kode }));
+      $("#periksa-lagi").addEventListener("click", e => { e.target.disabled = true; e.target.textContent = "Memeriksa…"; location.reload(); });
+    }
+    buka(status.menunggu ? "minta-tunggu" : lanjut ? "minta-taut" : awal);
   }
 
   // ---- Akses portal ----
@@ -85,8 +128,10 @@
     return b;
   };
   const kabar = (teks, gagal) => { const k = $("#kelola-kabar"); k.textContent = teks; k.classList.toggle("galat", Boolean(gagal)); };
-  const coba = async (kerja, teks) => { kabar("Menyimpan…"); try { const r = await kerja(); kabar(teks); return r; } catch (e) { console.error(e); kabar(kata(e), true); return null; } };
-  const siapa = (o, ket) => el("div", [el("h3", o.nama || o.email), el("p", [o.email, o.divisi].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ")), ...ket]);
+  // Izin selalu tersimpan di portal dulu. "tunda" berarti timesheet belum menerima daftar pembimbing yang baru.
+  const tunda = t => { if (t) $("#tunda").hidden = t !== "tunda"; };
+  const coba = async (kerja, teks) => { kabar("Menyimpan…"); try { const r = await kerja(); tunda(r.timesheet); kabar(teks); return r; } catch (e) { console.error(e); kabar(kata(e), true); return null; } };
+  const siapa = (o, ket) => el("div", [el("h3", o.nama || o.email), el("p", [o.email, o.akun, o.divisi].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ")), ...ket]);
 
   let siapKelola = false, berubah = () => {};
   async function layarKelola(status) {
@@ -94,12 +139,18 @@
     if (!siapKelola) {
       siapKelola = true;
       const f = $("#tambah-form"), c = centang({ halte: true }, false); f.querySelector("[data-izin]").append(c);
-      formulir(f, async v => { await minta("tambah", { ...v, izin: c.nilai }); f.reset(); c.pasang({ halte: true, komentar: false, timesheet: false }); $("#tambah").open = false; await muat(); kabar("Orang baru sudah ditambahkan."); });
+      formulir(f, async v => { await minta("tambah", { ...v, izin: c.nilai }); tutup(); await muat(); kabar(`${v.nama} sudah ditambahkan dan bisa langsung masuk ke portal.`); });
+      const buka = $("#tambah-buka"), lihat = ya => { $("#tambah").hidden = !ya; buka.setAttribute("aria-expanded", ya); };
+      const tutup = () => { f.reset(); f.querySelector(".galat").textContent = ""; c.pasang({ halte: true, komentar: false, timesheet: false }); lihat(false); buka.focus({ preventScroll: true }); };
+      buka.addEventListener("click", () => { if (!$("#tambah").hidden) return tutup(); lihat(true); f.elements.nama.focus(); });
+      $("#tambah-batal").addEventListener("click", tutup);
+      $("#tunda-ulang").addEventListener("click", async e => { e.target.disabled = true; const r = await coba(() => minta("sinkron"), ""); if (r) kabar(r.timesheet === "ok" ? "Timesheet sudah menerima daftar terbaru." : "Timesheet masih belum bisa dihubungi. Coba lagi nanti.", r.timesheet !== "ok"); e.target.disabled = false; });
     }
     await muat();
   }
   async function muat() {
     const d = await minta("daftar");
+    tunda(d.timesheet || "ok");
     $("#ajuan-judul").textContent = d.ajuan.length ? `Permintaan akses (${d.ajuan.length})` : "Permintaan akses";
     $("#ajuan").replaceChildren(...(d.ajuan.length ? d.ajuan.map(a => {
       const c = centang({ halte: true }, a.tamu), setuju = el("button", "Setujui", { type: "button", className: "btn" });
@@ -129,5 +180,5 @@
     });
   }
 
-  window.Akses = { minta, siapkanPublik, layarMinta, layarKelola, tautanTimesheet, saatAjuanBerubah: f => { berubah = f; }, saya: () => minta("saya") };
+  window.Akses = { minta, buka, tunggu, siapkanPublik, layarMinta, layarKelola, tautanTimesheet, saatAjuanBerubah: f => { berubah = f; }, saya: () => minta("saya") };
 })();
