@@ -4,7 +4,9 @@
   for (const w of COR) { const i = document.createElement("i"); i.style.background = w; $("#strip").append(i); }
 
   const el = (tag, teks, kelas) => { const e = document.createElement(tag); if (teks) e.textContent = teks; if (kelas) e.className = kelas; return e; };
-  const lihat = id => { for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id; };
+  const lihat = id => { for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id;
+    // Footer bersama: nama halaman, dan tanggal data hanya di Voice of Halte.
+    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal" }[id] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
   const pesan = (judul, isi) => { for (const p of document.querySelectorAll("[data-pesan]")) { p.hidden = !judul; p.children[0].textContent = judul || ""; p.children[1].textContent = isi || ""; p.children[2]?.remove(); } };
 
   const tautan = v => { const u = v && typeof v === "object" ? v.Url : v; try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch { return null; } };
@@ -90,12 +92,13 @@
   }
 
   // Izin dari kunjungan terakhir di tab ini dipakai dulu supaya beranda langsung tampil, lalu dicocokkan dengan script.
+  let tertaut = false;
   function terimaStatus(s) {
     status = s; if (!s.terdaftar) sessionStorage.removeItem("portal-izin"); else sessionStorage.setItem("portal-izin", JSON.stringify({ milik: orang.email, s }));
     if (orang.jenis === "kode") { orang.nama = s.nama; orang.email = s.email; tandaiAkun(); }
-    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-akses").hidden = !s.kelola; jumlahAjuan(s.ajuan);
+    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
   }
-  const jumlahAjuan = n => { $("#nav-akses").textContent = "Kelola akses" + (n ? ` (${n})` : ""); };
+  const jumlahAjuan = n => { $("#nav-akses").textContent = "Akses portal" + (n ? ` (${n})` : ""); };
 
   async function dalam() {
     tandaiAkun(); Akses.saatAjuanBerubah(jumlahAjuan);

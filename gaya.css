@@ -33,7 +33,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.8vw,42px);line-height:1.08;letter-
 .top:has(>.rute:not([hidden])) .kepala,.di-halte .top .kepala{padding-bottom:0}
 .strip{display:flex;height:6px;flex:none}.strip i{flex:1}
 main{flex:1;display:flex;flex-direction:column}main>section{flex:1}
-.masuk{background:#12284F;color:#fff}.masuk .lead{color:#C3D3EC;margin-top:10px}.hero{background:#12284F;color:#fff}.hero .in{padding-block:clamp(16px,2vw,24px)}.hero h1{font-size:clamp(26px,3vw,34px)}.hero .lead{color:#C3D3EC;margin-top:8px}
+.masuk{background:#12284F;color:#fff}.masuk .lead{color:#C3D3EC;margin-top:10px}.hero{background:#12284F;color:#fff}.hero .in{padding-block:clamp(16px,2vw,24px)}.hero h1{font-size:clamp(26px,3vw,34px)}.hero .lead{color:#C3D3EC;margin-top:8px}.hero .lead a{color:#fff}
 .badan{padding-block:clamp(22px,3vw,36px)}
 /* masuk */
 .masuk .in{max-width:1100px;padding-block:clamp(28px,7vw,88px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,420px);gap:32px 64px;align-items:center}.masuk h1{font-size:clamp(32px,4.6vw,54px);max-width:16ch}.masuk .lead{font-size:19px;max-width:38ch;margin-top:16px}
@@ -68,7 +68,7 @@ a.baris:hover{background:var(--soft)}a.baris:hover h2{text-decoration:underline}
 /* halte kuning meluncur mengikuti gulir; jaraknya dihitung di halte.js */
 .di-halte .pg .lekat .pergi>[aria-current=true]{z-index:1}.di-halte .pg .lekat .pergi>[aria-current=true]::after{transform:translateX(var(--geser,0px))}
 .di-halte .pg .atas{display:block;background:#12284F;color:#fff;padding:clamp(22px,3vw,36px) var(--tepi)}.di-halte .pg .atas h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.di-halte .pg .atas .tag{color:#fff;margin:0;padding:0;font-size:clamp(28px,3.8vw,42px);font-weight:700;line-height:1.08;letter-spacing:-.012em}.di-halte .pg .atas .m{color:#C3D3EC;margin:8px 0 0;font-size:17px;max-width:none}
-.di-halte .pg .bg{max-width:none;padding-inline:var(--tepi)}.di-halte .pg .pita{padding-inline:var(--tepi)}.di-halte .pg .kaki{padding-inline:var(--tepi)}
+.di-halte .pg .bg{max-width:none;padding-inline:var(--tepi)}.di-halte .pg .pita{padding-inline:var(--tepi)}
 
 /* status di bawah daftar, supaya kartu tidak bergeser saat datanya datang */
 #memuat{margin-top:14px;font-size:16px}
@@ -79,3 +79,6 @@ a.baris:hover{background:var(--soft)}a.baris:hover h2{text-decoration:underline}
 .rk-a{display:grid;gap:14px;padding-block:32px}.rk-b{display:grid;grid-template-columns:272px minmax(0,1fr) 356px;border-block:1px solid var(--line);background:var(--card)}.rk-b>div{display:grid;gap:14px;align-content:start;padding:18px;height:520px;overflow:hidden}.rk-b>div+div{border-left:1px solid var(--line)}.rk-b .pt{padding:0;background:var(--soft)}
 @media(max-width:1080px){.rk-b{grid-template-columns:minmax(0,1fr)}.rk-b>div{height:200px}.rk-b>div+div{border-left:0;border-top:1px solid var(--line)}}
 @media(prefers-reduced-motion:no-preference){.rk-a i,.rk-b i{animation:denyut 1.4s ease-in-out infinite alternate}@keyframes denyut{to{opacity:.45}}}
+/* footer bersama: sama di portal dan timesheet */
+.kaki-situs{flex:none;background:#0B1B3A;color:#C3D3EC;font-size:15px;line-height:1.4}.kaki-situs .in{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;width:100%;max-width:1240px;margin:0 auto;padding:18px max(4vw,16px)}.kaki-situs b{color:#fff;font-size:16px}.kaki-situs .ver{padding:2px 10px;border:1px solid #3B5C92;border-radius:6px;color:#fff;white-space:nowrap}.kaki-situs .dep{margin-left:auto}
+@media(max-width:899px){.kaki-situs .dep{margin-left:0;flex-basis:100%}}

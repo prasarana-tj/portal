@@ -129,6 +129,9 @@
     // Urutan seperti Timesheet: menu, garis koridor, lalu judul halaman di atas isi.
     const pg = wadah.querySelector(".pg"), menu = pg?.querySelector(":scope > .lekat"), atas = pg?.querySelector(":scope > .atas"), garis = pg?.querySelector(":scope > .strip");
     if (menu && atas) { pg.prepend(menu); if (garis) menu.append(garis); atas.classList.remove("malam", "kepala"); menu.after(atas); }
+    // Footer halaman diganti footer bersama; tanggal datanya ikut dipindahkan.
+    const kaki = pg?.querySelector(":scope > .kaki"), tgl = document.querySelector("#kaki-data");
+    if (kaki && tgl) { tgl.textContent = kaki.querySelector(".m")?.textContent || ""; tgl.hidden = !tgl.textContent || !wadah.offsetParent; kaki.remove(); }
     // Pengaman: data uji tidak boleh terbaca sebagai data asli. Hilang sendiri setelah data asli masuk.
     if (Object.values(data).some(t => Array.isArray(t.isi) && t.isi.some(r => r.some(v => /^Halte Contoh \d+$/.test(v))))) {
       const p = document.createElement("p"); p.setAttribute("role", "alert");
