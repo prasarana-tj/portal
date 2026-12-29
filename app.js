@@ -15,7 +15,7 @@
     AKSES: ["Data belum bisa dibuka", "Portal belum diberi izin membaca SharePoint, atau akun Anda belum punya akses ke data ini. Hubungi pengelola portal."],
     TIDAK_ADA: ["Data portal tidak ditemukan", "Periksa alamat situs dan nama daftar SharePoint di config.js."],
     BELUM_ADA: ["Data Voice of Halte belum diisi", "Halaman ini akan terisi setelah datanya dimasukkan."],
-    TIDAK_TERDAFTAR: ["Akun Anda belum terdaftar untuk Voice of Halte", "Minta pengelola portal menambahkan alamat login yang tampil di atas."],
+    TIDAK_TERDAFTAR: ["Akun Anda belum terdaftar untuk Voice of Halte", "Minta pengelola portal menambahkan alamat login Anda: "],
     LOGIN: ["Login perlu diperbarui", "Tekan Keluar, lalu masuk kembali."],
     DATA_RUSAK: ["Data Voice of Halte belum lengkap", "Pembaruan data mungkin belum selesai. Coba muat ulang beberapa menit lagi, atau hubungi pengelola portal."],
     SKRIP: ["Halaman belum bisa dimuat lengkap", "Jaringan mungkin memblokir cdn.jsdelivr.net. Coba muat ulang halaman ini."]
@@ -42,14 +42,17 @@
     }
   }
 
-  const gagalData = e => { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."])); console.error(e); };
+  const gagalData = e => { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."])); if (e.message === "TIDAK_TERDAFTAR") for (const p of document.querySelectorAll("[data-pesan] p")) p.textContent += $("#email").textContent + "."; console.error(e); };
 
   // Alamat menentukan layar: ?d=halte membuka Voice of Halte, selain itu daftar dashboard.
   let giliran = 0;
   async function arahkan() {
     const c = PORTAL_CONFIG.sharepoint, halte = new URLSearchParams(location.search).get("d") === "halte", ini = ++giliran;
     pesan(); scrollTo(0, 0); lihat(halte ? "halte" : "dalam");
-    for (const n of document.querySelectorAll("#nav a")) if (n.dataset.ke === (halte ? "halte" : "dalam")) n.setAttribute("aria-current", "page"); else n.removeAttribute("aria-current");
+    // Kepala mengikuti halaman, seperti di Timesheet: judul halaman, lalu menunya sendiri.
+    $("#judul").textContent = halte ? "Voice of Halte" : "Departemen Pengembangan Prasarana";
+    $("#subjudul").textContent = halte ? "Departemen Pengembangan Prasarana" : "Portal terintegrasi";
+    $("#nav").hidden = halte; $("#ke-beranda").hidden = !halte;
     $("#halte-info").hidden = false;
     document.body.classList.remove("di-halte");
     if (!halte) gambar([]);
@@ -65,7 +68,7 @@
 
   async function dalam(orang) {
     $("#nama").textContent = orang.nama; $("#email").textContent = orang.email;
-    $("#siapa").hidden = false; $("#nav").hidden = false;
+    $("#keluar").hidden = false;
     addEventListener("popstate", arahkan);
     for (const n of document.querySelectorAll("#nav a, #ke-beranda")) n.addEventListener("click", buka(n.href));
     Halte.siapkanData(PORTAL_CONFIG);

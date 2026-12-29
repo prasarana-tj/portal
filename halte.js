@@ -52,6 +52,9 @@
   function pasang(wadah, data) {
     pengamat?.disconnect();
     wadah.replaceChildren(...bersih(data.teks.badan));
+    // Urutan seperti Timesheet: menu, garis koridor, lalu judul halaman di atas isi.
+    const pg = wadah.querySelector(".pg"), menu = pg?.querySelector(":scope > .lekat"), atas = pg?.querySelector(":scope > .atas"), garis = pg?.querySelector(":scope > .strip");
+    if (menu && atas) { pg.prepend(menu); if (garis) menu.append(garis); atas.classList.remove("malam", "kepala"); menu.after(atas); }
     const gambar = new Map(); let siap = false;
     const satu = nama => {
       for (const el of wadah.querySelectorAll(`[data-draw="${nama}"]`)) {
