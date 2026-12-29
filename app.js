@@ -69,11 +69,18 @@
   async function dalam(orang) {
     $("#nama").textContent = $("#nama-lengkap").textContent = orang.nama; $("#akun").hidden = false;
     const kata = orang.nama.split(/[^\p{L}]+/u).filter(Boolean); $("#inisial").textContent = ((kata[0] || "?")[0] + (kata.length > 1 ? kata[kata.length - 1][0] : "")).toUpperCase();
-    // Kotak akun tertutup bila menekan di luar atau Escape.
-    addEventListener("click", e => { if (!$("#akun").contains(e.target)) $("#akun").open = false; });
-    addEventListener("keydown", e => { if (e.key === "Escape" && $("#akun").open) { $("#akun").open = false; $("#akun summary").focus(); } });
+    const kotak = $("#akun"), salin = $("#salin span"), tutup = () => { kotak.open = false; };
+    $("#akun summary").setAttribute("aria-label", "Akun " + orang.nama);
+    addEventListener("click", e => { if (!kotak.contains(e.target)) tutup(); });
+    kotak.addEventListener("focusout", e => { if (e.relatedTarget && !kotak.contains(e.relatedTarget)) tutup(); });
+    addEventListener("keydown", e => { if (e.key === "Escape" && kotak.open) { tutup(); $("#akun summary").focus(); } });
+    $("#salin").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(orang.email); salin.textContent = "Alamat tersalin"; }
+      catch { getSelection().selectAllChildren($("#email")); salin.textContent = "Tekan Ctrl+C untuk menyalin"; }
+      setTimeout(() => { salin.textContent = "Salin alamat login"; }, 2500);
+    });
     $("#email").textContent = orang.email;
-    $("#keluar").hidden = false;
+    
     addEventListener("popstate", arahkan);
     for (const n of document.querySelectorAll("#nav a, #ke-beranda")) n.addEventListener("click", buka(n.href));
     Halte.siapkanData(PORTAL_CONFIG);
@@ -95,7 +102,7 @@
     let orang = null;
     try { orang = await Masuk.mulai(); } catch (e) { gagalMasuk(e); }
     tombol.addEventListener("click", async () => { tombol.disabled = true; pesan(); try { await Masuk.masuk(); } catch (e) { gagalMasuk(e); tombol.disabled = false; } });
-    for (const n of document.querySelectorAll("[data-keluar]")) n.addEventListener("click", () => Masuk.keluar());
+    $("#keluar").addEventListener("click", () => Masuk.keluar());
     if (orang) await dalam(orang); else lihat("publik");
   }
   mulai();
