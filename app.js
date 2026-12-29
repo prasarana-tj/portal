@@ -4,7 +4,9 @@
   for (const w of COR) { const i = document.createElement("i"); i.style.background = w; $("#strip").append(i); }
 
   const el = (tag, teks, kelas) => { const e = document.createElement(tag); if (teks) e.textContent = teks; if (kelas) e.className = kelas; return e; };
-  const lihat = id => { for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id; };
+  const lihat = id => { for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id;
+    // Footer bersama: nama halaman, dan tanggal data hanya di Voice of Halte.
+    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal" }[id] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
   const pesan = (judul, isi) => { for (const p of document.querySelectorAll("[data-pesan]")) { p.hidden = !judul; p.children[0].textContent = judul || ""; p.children[1].textContent = isi || ""; } };
 
   const tautan = v => { const u = v && typeof v === "object" ? v.Url : v; try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch { return null; } };

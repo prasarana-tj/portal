@@ -68,4 +68,7 @@ a.baris:hover{background:var(--soft)}a.baris:hover h2{text-decoration:underline}
 /* halte kuning meluncur mengikuti gulir; jaraknya dihitung di halte.js */
 .di-halte .pg .lekat .pergi>[aria-current=true]{z-index:1}.di-halte .pg .lekat .pergi>[aria-current=true]::after{transform:translateX(var(--geser,0px))}
 .di-halte .pg .atas{display:block;background:#12284F;color:#fff;padding:clamp(22px,3vw,36px) var(--tepi)}.di-halte .pg .atas h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.di-halte .pg .atas .tag{color:#fff;margin:0;padding:0;font-size:clamp(28px,3.8vw,42px);font-weight:700;line-height:1.08;letter-spacing:-.012em}.di-halte .pg .atas .m{color:#C3D3EC;margin:8px 0 0;font-size:17px;max-width:none}
-.di-halte .pg .bg{max-width:none;padding-inline:var(--tepi)}.di-halte .pg .pita{padding-inline:var(--tepi)}.di-halte .pg .kaki{padding-inline:var(--tepi)}
+.di-halte .pg .bg{max-width:none;padding-inline:var(--tepi)}.di-halte .pg .pita{padding-inline:var(--tepi)}
+/* footer bersama: sama di portal dan timesheet */
+.kaki-situs{flex:none;background:#0B1B3A;color:#C3D3EC;font-size:15px;line-height:1.4}.kaki-situs .in{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;width:100%;max-width:1240px;margin:0 auto;padding:18px max(4vw,16px)}.kaki-situs b{color:#fff;font-size:16px}.kaki-situs .ver{padding:2px 10px;border:1px solid #3B5C92;border-radius:6px;color:#fff;white-space:nowrap}.kaki-situs .dep{margin-left:auto}
+@media(max-width:899px){.kaki-situs .dep{margin-left:0;flex-basis:100%}}
