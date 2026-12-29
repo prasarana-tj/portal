@@ -33,7 +33,7 @@ h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3.8vw,42px);line-height:1.08;letter-
 .top:has(>.rute:not([hidden])) .kepala,.di-halte .top .kepala{padding-bottom:0}
 .strip{display:flex;height:6px;flex:none}.strip i{flex:1}
 main{flex:1;display:flex;flex-direction:column}main>section{flex:1}
-.masuk{background:#12284F;color:#fff}.masuk .lead{color:#C3D3EC;margin-top:10px}.hero{background:#12284F;color:#fff}.hero .in{padding-block:clamp(22px,3vw,36px)}.hero .lead{color:#C3D3EC;margin-top:8px}
+.masuk{background:#12284F;color:#fff}.masuk .lead{color:#C3D3EC;margin-top:10px}.hero{background:#12284F;color:#fff}.hero .in{padding-block:clamp(22px,3vw,36px)}.hero .lead{color:#C3D3EC;margin-top:8px}.hero .lead a{color:#fff}
 .badan{padding-block:clamp(22px,3vw,36px)}
 /* masuk */
 .masuk .in{max-width:1100px;padding-block:clamp(28px,7vw,88px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,420px);gap:32px 64px;align-items:center}.masuk h1{font-size:clamp(32px,4.6vw,54px);max-width:16ch}.masuk .lead{font-size:19px;max-width:38ch;margin-top:16px}

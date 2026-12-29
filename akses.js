@@ -1,4 +1,4 @@
-// Izin per orang, masuk dengan kode email, permintaan akses, dan halaman kelola akses.
+// Izin per orang, masuk dengan kode email, permintaan akses, dan halaman Akses portal.
 // Semua izin diperiksa oleh script Google. Halaman ini hanya menampilkan hasilnya.
 (() => {
   const $ = s => document.querySelector(s);
@@ -63,7 +63,7 @@
     kodeEmail($("#minta-taut"), async (email, kode) => { await minta("tautkan", { email, kode }); location.reload(); });
   }
 
-  // ---- Kelola akses ----
+  // ---- Akses portal ----
   const centang = (izin, tamu, ubah) => {
     const w = el("div", null, { className: "izin" }), nilai = { ...izin };
     const kotak = IZIN.map(([k, nama]) => {

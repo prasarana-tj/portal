@@ -86,12 +86,13 @@
   }
 
   // Izin dari kunjungan terakhir di tab ini dipakai dulu supaya beranda langsung tampil, lalu dicocokkan dengan script.
+  let tertaut = false;
   function terimaStatus(s) {
     status = s; if (!s.terdaftar) sessionStorage.removeItem("portal-izin"); else sessionStorage.setItem("portal-izin", JSON.stringify({ milik: orang.email, s }));
     if (orang.jenis === "kode") { orang.nama = s.nama; orang.email = s.email; tandaiAkun(); }
-    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-akses").hidden = !s.kelola; jumlahAjuan(s.ajuan);
+    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
   }
-  const jumlahAjuan = n => { $("#nav-akses").textContent = "Kelola akses" + (n ? ` (${n})` : ""); };
+  const jumlahAjuan = n => { $("#nav-akses").textContent = "Akses portal" + (n ? ` (${n})` : ""); };
 
   async function dalam() {
     tandaiAkun(); Akses.saatAjuanBerubah(jumlahAjuan);
