@@ -54,5 +54,7 @@ a.baris:hover{background:var(--soft)}a.baris:hover h2{text-decoration:underline}
 .di-halte .pg .lekat{padding:0;border:0;background:#0B1B3A;z-index:21}
 .di-halte .pg .lekat :focus-visible{outline-color:#fff;outline-offset:-3px}
 .di-halte .pg section[id]{scroll-margin-top:72px}
+/* halte kuning meluncur mengikuti gulir; jaraknya dihitung di halte.js */
+.di-halte .pg .lekat .pergi>[aria-current=true]{z-index:1}.di-halte .pg .lekat .pergi>[aria-current=true]::after{transform:translateX(var(--geser,0px))}
 .di-halte .pg .atas{display:block;background:#12284F;color:#fff;padding:clamp(22px,3vw,36px) var(--tepi)}.di-halte .pg .atas h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.di-halte .pg .atas .tag{color:#fff;margin:0;padding:0;font-size:clamp(28px,3.8vw,42px);font-weight:700;line-height:1.08;letter-spacing:-.012em}.di-halte .pg .atas .m{color:#C3D3EC;margin:8px 0 0;font-size:17px;max-width:none}
 .di-halte .pg .bg{max-width:none;padding-inline:var(--tepi)}.di-halte .pg .pita{padding-inline:var(--tepi)}.di-halte .pg .kaki{padding-inline:var(--tepi)}

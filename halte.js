@@ -48,6 +48,49 @@
     setTimeout(() => URL.revokeObjectURL(u), 60000);
   } };
 
+  // Halte kuning meluncur di garis koridor mengikuti gulir: berangkat saat bagian berikutnya mulai terlihat
+  // di bawah layar, dan tiba saat bagian itu sampai di bawah menu.
+  let lepas = null;
+  function ikutGulir(wadah) {
+    lepas?.abort(); lepas = new AbortController();
+    const nav = wadah.querySelector(".lekat .pergi"); if (!nav) return;
+    const titik = [...nav.querySelectorAll("[data-go]")].map(b => ({ b, e: document.getElementById(b.dataset.go) })).filter(t => t.e);
+    if (!titik.length) return;
+    const tinggi = parseFloat(getComputedStyle(titik[0].e).scrollMarginTop) || 0, tenang = matchMedia("(prefers-reduced-motion:reduce)"), akhir = titik.length - 1;
+    let bingkai = 0, geserMenu = false;
+    const hitung = () => {
+      bingkai = 0;
+      if (!nav.isConnected || !nav.clientWidth) return;
+      // Baca semua ukuran dulu, baru menulis, supaya gulir tetap ringan.
+      const y = scrollY, layar = innerHeight, maks = document.documentElement.scrollHeight - layar;
+      const tiba = titik.map(({ e }, i) => Math.min(y + e.getBoundingClientRect().top - tinggi, maks - (akhir - i) * 60));
+      const tengah = titik.map(({ b }) => b.offsetLeft + b.offsetWidth / 2), kiri = nav.scrollLeft, lebar = nav.clientWidth, ujung = nav.scrollWidth - lebar;
+      let i = 0; while (i < akhir && y >= tiba[i + 1] - 1) i++;
+      let x = tengah[i], aktif = i;
+      if (i < akhir) {
+        const mulai = Math.max(tiba[i], tiba[i + 1] - layar * .85), t = Math.min(1, Math.max(0, (y - mulai) / Math.max(1, tiba[i + 1] - mulai)));
+        x += (tengah[i + 1] - x) * t; if (t >= .5) aktif = i + 1;
+      }
+      titik.forEach(({ b }, n) => { const v = String(n === aktif); if (b.getAttribute("aria-current") !== v) b.setAttribute("aria-current", v); });
+      nav.style.setProperty("--geser", (tenang.matches ? 0 : x - tengah[aktif]).toFixed(1) + "px");
+      // Di layar sempit menunya ikut bergeser dengan halus supaya halte selalu terlihat.
+      if (geserMenu && ujung > 0) {
+        const beda = Math.min(ujung, Math.max(0, x - lebar / 2)) - kiri;
+        if (Math.abs(beda) > 1) { nav.scrollLeft = kiri + (tenang.matches || Math.abs(beda) < 6 ? beda : beda * .2); if (!tenang.matches) minta(); return; }
+      }
+      geserMenu = false;
+    };
+    const minta = () => { bingkai ||= requestAnimationFrame(hitung); };
+    const opsi = { passive: true, signal: lepas.signal };
+    addEventListener("scroll", () => { geserMenu = true; minta(); }, opsi);
+    addEventListener("resize", () => { geserMenu = true; minta(); }, opsi);
+    // Menu yang sedang digeser dengan jari tidak ditarik kembali.
+    nav.addEventListener("pointerdown", () => { geserMenu = false; }, opsi);
+    const ubah = new MutationObserver(hitung), ukuran = new ResizeObserver(minta);
+    ubah.observe(nav, { subtree: true, attributeFilter: ["aria-current"] }); ukuran.observe(nav); ukuran.observe(wadah);
+    lepas.signal.addEventListener("abort", () => { ubah.disconnect(); ukuran.disconnect(); cancelAnimationFrame(bingkai); });
+  }
+
   let pengamat = null, terpasang = false;
   function pasang(wadah, data) {
     pengamat?.disconnect();
@@ -83,6 +126,7 @@
     pengamat = new ResizeObserver(() => { const l = wadah.clientWidth; if (!l || l === lebar) return; clearTimeout(jeda); jeda = setTimeout(() => { lebar = l; semua(); }, 150); });
     pengamat.observe(wadah);
     document.fonts?.ready.then(() => siap && satu("peta"));
+    ikutGulir(wadah);
   }
 
   // Sumber utama: skrip Google yang memeriksa bukti login sebelum mengirim data (gzip, base64).
