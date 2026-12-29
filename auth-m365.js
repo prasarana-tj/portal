@@ -43,9 +43,13 @@
           authority: "https://login.microsoftonline.com/" + c.tenantId,
           redirectUri: location.origin + location.pathname.replace(/index\.html$/, "")
         },
-        cache: { cacheLocation: "sessionStorage" }
+        // Login berlaku di semua tab sampai browser ditutup. MSAL mengenkripsi isinya dengan kunci di cookie sesi.
+        cache: { cacheLocation: "localStorage" }
       });
       await app.initialize();
+      // Keluar di satu tab juga menutup tab lain, supaya data tidak tertinggal di layar.
+      app.addEventCallback(k => { if (k.eventType === "msal:logoutSuccess") localStorage.setItem("portal-keluar", String(Date.now())); });
+      addEventListener("storage", e => { if (e.key === "portal-keluar" && e.newValue) location.reload(); });
       const hasil = await app.handleRedirectPromise();
       akun = (hasil && hasil.account) || app.getAllAccounts()[0] || null;
       if (akun && akun.tenantId !== c.tenantId) akun = null;
