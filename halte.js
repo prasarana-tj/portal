@@ -94,7 +94,7 @@
   // Isi penting dulu: tabel panjang, catatan, dan rincian uji dibuka saat diperlukan. Tidak ada isi yang dihapus.
   const buat = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks) e.textContent = teks; return e; };
   function lipat(judul, isi, saatBuka) {
-    const d = buat("details", "lipat"); isi[0].before(d); d.append(buat("summary", "", judul), ...isi);
+    const d = buat("details", "tutupan"); isi[0].before(d); d.append(buat("summary", "", judul), ...isi);
     if (saatBuka) d.addEventListener("toggle", () => { if (d.open) saatBuka(); });
   }
   function ringkas(wadah, satu) {
@@ -166,7 +166,7 @@
     return JSON.parse(await new Response(new Blob([bita]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
   };
   async function dariSkrip(alamat) {
-    const minta = async baru => (await fetch(alamat, { method: "POST", credentials: "omit", referrerPolicy: "no-referrer", body: JSON.stringify({ bukti: await Masuk.bukti(baru) }) })).json();
+    const minta = async baru => (await fetch(alamat, { method: "POST", credentials: "omit", referrerPolicy: "no-referrer", body: JSON.stringify(await Masuk.kredensial(baru)) })).json();
     let h = await minta(false);
     if (h.galat === "LOGIN") h = await minta(true);
     if (h.galat) throw new Error(h.galat);

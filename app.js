@@ -15,7 +15,9 @@
     AKSES: ["Data belum bisa dibuka", "Portal belum diberi izin membaca SharePoint, atau akun Anda belum punya akses ke data ini. Hubungi pengelola portal."],
     TIDAK_ADA: ["Data portal tidak ditemukan", "Periksa alamat situs dan nama daftar SharePoint di config.js."],
     BELUM_ADA: ["Data Voice of Halte belum diisi", "Halaman ini akan terisi setelah datanya dimasukkan."],
-    TIDAK_TERDAFTAR: ["Akun Anda belum terdaftar untuk Voice of Halte", "Minta pengelola portal menambahkan alamat login Anda: "],
+    TIDAK_TERDAFTAR: ["Akun Anda belum terdaftar", "Kembali ke Beranda untuk meminta akses."],
+    TIDAK_BOLEH: ["Anda belum punya akses ke dashboard ini", "Minta pengelola portal menambahkannya untuk akun Anda."],
+    BUKAN_PENGELOLA: ["Halaman ini hanya untuk pengelola portal", "Kembali ke Beranda untuk membuka dashboard Anda."],
     LOGIN: ["Login perlu diperbarui", "Tekan Keluar, lalu masuk kembali."],
     DATA_RUSAK: ["Data Voice of Halte belum lengkap", "Pembaruan data mungkin belum selesai. Coba muat ulang beberapa menit lagi, atau hubungi pengelola portal."],
     SKRIP: ["Halaman belum bisa dimuat lengkap", "Jaringan mungkin memblokir cdn.jsdelivr.net. Coba muat ulang halaman ini."]
@@ -23,18 +25,20 @@
 
   // Dipakai selama daftar di SharePoint masih kosong atau belum bisa dibaca.
   const BAWAAN = [
-    { Title: "Voice of Halte", Keterangan: "Suara pelanggan tentang halte di media sosial", Tautan: location.origin + location.pathname + "?d=halte" },
-    { Title: "Timesheet magang", Keterangan: "Laporan harian pemagang dan tinjauan pembimbing", Tautan: "https://prasarana-tj.github.io/timesheet-maganghub/" }
+    { izin: "halte", Title: "Voice of Halte", Keterangan: "Suara pelanggan tentang halte di media sosial", Tautan: location.origin + location.pathname + "?d=halte" },
+    { izin: "timesheet", Title: "Timesheet magang", Keterangan: "Laporan harian pemagang dan tinjauan pembimbing", Tautan: "https://prasarana-tj.github.io/timesheet-maganghub/" }
   ];
+  let orang = null, status = null;
   const buka = u => e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, "", u); arahkan(); };
 
   function gambar(baris) {
     const w = $("#daftar"); w.replaceChildren();
-    const urut = [...(baris.length ? baris : BAWAAN)].sort((a, b) => (a.Urutan ?? 99) - (b.Urutan ?? 99));
+    const urut = [...(baris.length ? baris : BAWAAN)].filter(b => !b.izin || status?.izin[b.izin]).sort((a, b) => (a.Urutan ?? 99) - (b.Urutan ?? 99));
+    if (!urut.length) w.append(el("p", "Belum ada dashboard untuk akun Anda. Hubungi pengelola portal.", "kosong"));
     for (const b of urut) {
       const u = tautan(b.Tautan), k = el(u ? "a" : "div", "", "baris"), dalamPortal = u && u.startsWith(location.origin + location.pathname);
       if (u) k.href = u;
-      if (dalamPortal) k.addEventListener("click", buka(u)); else if (u) { k.target = "_blank"; k.rel = "noopener noreferrer"; }
+      if (dalamPortal) k.addEventListener("click", buka(u)); else if (u) { k.target = "_blank"; k.rel = "noopener noreferrer"; if (b.izin === "timesheet") Akses.tautanTimesheet(k, orang); }
       const kiri = el("div"), kanan = el("div", "", "isi");
       kiri.append(el("h2", b.Title), el("p", b.Keterangan)); kanan.append(el("span", b.Kondisi), el("p", tanggal(b.DataPer)));
       k.append(kiri, kanan); if (u) k.append(el("span", dalamPortal ? "›" : "↗", "panah"));
@@ -42,24 +46,33 @@
     }
   }
 
-  const gagalData = e => { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."])); if (e.message === "TIDAK_TERDAFTAR") for (const p of document.querySelectorAll("[data-pesan] p")) p.textContent += $("#email").textContent + ".";
-    // Galat yang bisa hilang sendiri diberi tombol, supaya tidak perlu memuat ulang seluruh halaman.
-    if (!["IZIN", "TIDAK_ADA", "BELUM_ADA", "TIDAK_TERDAFTAR", "LOGIN", "SKRIP"].includes(e.message)) for (const p of document.querySelectorAll("[data-layar] .badan [data-pesan]")) { const b = el("button", "Coba lagi", "btn"); b.type = "button"; b.addEventListener("click", arahkan); p.append(b); }
+  const gagalData = e => { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."]));
+    // Galat yang bisa hilang sendiri diberi tombol, Selama izin belum diketahui, halaman dimuat ulang.
+    if (!["IZIN", "TIDAK_ADA", "BELUM_ADA", "TIDAK_TERDAFTAR", "TIDAK_BOLEH", "BUKAN_PENGELOLA", "LOGIN", "SKRIP"].includes(e.message)) for (const p of document.querySelectorAll("[data-layar] .badan [data-pesan]")) { const b = el("button", "Coba lagi", "btn"); b.type = "button"; b.addEventListener("click", () => status ? arahkan() : location.reload()); p.append(b); }
     console.error(e);
   };
 
   // Alamat menentukan layar: ?d=halte membuka Voice of Halte, selain itu daftar dashboard.
   let giliran = 0;
   async function arahkan() {
-    const c = PORTAL_CONFIG.sharepoint, halte = new URLSearchParams(location.search).get("d") === "halte", ini = ++giliran;
-    pesan(); scrollTo(0, 0); lihat(halte ? "halte" : "dalam");
+    const d = new URLSearchParams(location.search).get("d"), halte = d === "halte", kelola = d === "akses", c = PORTAL_CONFIG.sharepoint, ini = ++giliran;
+    pesan(); scrollTo(0, 0);
+    if (status && !status.terdaftar) { $("#nav").hidden = true; document.body.classList.remove("di-halte"); lihat("minta"); return Akses.layarMinta(status); }
+    lihat(halte ? "halte" : kelola ? "kelola" : "dalam");
+    for (const a of document.querySelectorAll("#nav a")) if ((new URL(a.href).searchParams.get("d") || "") === (d || "")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     // Kepala mengikuti halaman, seperti di Timesheet: judul halaman, lalu menunya sendiri.
     $("#judul").textContent = halte ? "Voice of Halte" : "Departemen Pengembangan Prasarana";
     $("#subjudul").textContent = halte ? "Departemen Pengembangan Prasarana" : "Portal terintegrasi";
     $("#nav").hidden = halte; $("#ke-beranda").hidden = !halte;
     $("#halte-info").hidden = false;
     document.body.classList.remove("di-halte");
-    if (!halte) gambar([]);
+    if (kelola) {
+      if (!status) return;
+      const t = $("#kelola-memuat"); t.hidden = false; $("#kelola-isi").hidden = true;
+      try { await Akses.layarKelola(status); $("#kelola-isi").hidden = false; } catch (e) { if (ini === giliran) gagalData(e); } finally { t.hidden = true; }
+      return;
+    }
+    if (!halte) { $("#memuat").hidden = Boolean(status); $("#daftar").hidden = !status; if (status) gambar([]); }
     if (!halte && !(c && c.daftar)) return;
     if (halte && !PORTAL_CONFIG.skrip && !(c && c.halte)) return pesan("Login berhasil", "Data dashboard belum disambungkan.");
     const tunggu = $(halte ? "#halte-memuat" : "#memuat"); tunggu.hidden = false;
@@ -70,11 +83,23 @@
     finally { tunggu.hidden = true; }
   }
 
-  async function dalam(orang) {
-    $("#nama").textContent = $("#nama-lengkap").textContent = orang.nama; $("#akun").hidden = false;
+  function tandaiAkun() {
+    $("#nama").textContent = $("#nama-lengkap").textContent = orang.nama; $("#email").textContent = orang.email; $("#akun").hidden = !orang.nama;
     const kata = orang.nama.split(/[^\p{L}]+/u).filter(Boolean); $("#inisial").textContent = ((kata[0] || "?")[0] + (kata.length > 1 ? kata[kata.length - 1][0] : "")).toUpperCase();
-    const kotak = $("#akun"), salin = $("#salin span"), tutup = () => { kotak.open = false; };
     $("#akun summary").setAttribute("aria-label", "Akun " + orang.nama);
+  }
+
+  // Izin dari kunjungan terakhir di tab ini dipakai dulu supaya beranda langsung tampil, lalu dicocokkan dengan script.
+  function terimaStatus(s) {
+    status = s; if (!s.terdaftar) sessionStorage.removeItem("portal-izin"); else sessionStorage.setItem("portal-izin", JSON.stringify({ milik: orang.email, s }));
+    if (orang.jenis === "kode") { orang.nama = s.nama; orang.email = s.email; tandaiAkun(); }
+    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-akses").hidden = !s.kelola; jumlahAjuan(s.ajuan);
+  }
+  const jumlahAjuan = n => { $("#nav-akses").textContent = "Kelola akses" + (n ? ` (${n})` : ""); };
+
+  async function dalam() {
+    tandaiAkun(); Akses.saatAjuanBerubah(jumlahAjuan);
+    const kotak = $("#akun"), salin = $("#salin span"), tutup = () => { kotak.open = false; };
     addEventListener("click", e => { if (!kotak.contains(e.target)) tutup(); });
     kotak.addEventListener("focusout", e => { if (e.relatedTarget && !kotak.contains(e.relatedTarget)) tutup(); });
     addEventListener("keydown", e => { if (e.key === "Escape" && kotak.open) { tutup(); $("#akun summary").focus(); } });
@@ -83,12 +108,20 @@
       catch { getSelection().selectAllChildren($("#email")); salin.textContent = "Tekan Ctrl+C untuk menyalin"; }
       setTimeout(() => { salin.textContent = "Salin alamat login"; }, 2500);
     });
-    $("#email").textContent = orang.email;
-    
     addEventListener("popstate", arahkan);
     for (const n of document.querySelectorAll("#nav a, #ke-beranda")) n.addEventListener("click", buka(n.href));
     Halte.siapkanData(PORTAL_CONFIG);
-    await arahkan();
+    try { const v = JSON.parse(sessionStorage.getItem("portal-izin")); if (v && orang.jenis === "365" && v.milik === orang.email) terimaStatus(v.s); } catch {}
+    const awal = JSON.stringify(status), tampil = arahkan();
+    try { 
+      // Tanpa script Google, izin dijaga oleh SharePoint sendiri.
+      terimaStatus(PORTAL_CONFIG.skrip ? await Akses.saya() : { terdaftar: true, izin: { halte: true, timesheet: true } });
+       if (JSON.stringify(status) !== awal && !document.body.classList.contains("di-halte") && !(new URLSearchParams(location.search).get("d") === "halte" && status.terdaftar)) await arahkan(); }
+    catch (e) {
+      if (e.message === "LOGIN" && orang.jenis === "kode") { Masuk.lupakanSesi(); location.replace(location.pathname); return; }
+      if (!status) { $("#memuat").hidden = $("#kelola-memuat").hidden = true; gagalData(e); }
+    }
+    await tampil;
   }
 
   function gagalMasuk(e) {
@@ -103,11 +136,10 @@
     const tombol = $("#masuk");
     if (!Masuk.siap()) { lihat("publik"); tombol.disabled = true; return pesan("Login belum aktif", "Client ID dari Microsoft Entra ID belum diisi di config.js."); }
     Halte.siapkanAlat();
-    let orang = null;
     try { orang = await Masuk.mulai(); } catch (e) { gagalMasuk(e); }
     tombol.addEventListener("click", async () => { tombol.disabled = true; pesan(); try { await Masuk.masuk(); } catch (e) { gagalMasuk(e); tombol.disabled = false; } });
     $("#keluar").addEventListener("click", () => Masuk.keluar());
-    if (orang) await dalam(orang); else lihat("publik");
+    if (orang) await dalam(); else { Akses.siapkanPublik(); lihat("publik"); }
   }
   mulai();
 })();

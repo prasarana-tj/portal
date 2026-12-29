@@ -5,7 +5,9 @@
   const DATA = ["https://graph.microsoft.com/Sites.Selected"];
   // Izin SharePoint ikut diminta saat login, supaya admin TI cukup menyetujui satu kali.
   const LOGIN = ["openid", "profile", ...DATA];
-  let app, akun = null, idSitus = null;
+  let app, akun = null, sesi = "", idSitus = null;
+  // Sesi kode email disimpan di cookie sesi: berlaku di semua tab sampai browser ditutup, paling lama 12 jam.
+  const KUE = "portal-sesi", kue = (v, umur) => { document.cookie = `${KUE}=${v}; path=${location.pathname.replace(/[^/]*$/, "")}; secure; samesite=strict${umur === 0 ? "; max-age=0" : ""}`; };
 
   async function token() {
     try {
@@ -53,11 +55,27 @@
       const hasil = await app.handleRedirectPromise();
       akun = (hasil && hasil.account) || app.getAllAccounts()[0] || null;
       if (akun && akun.tenantId !== c.tenantId) akun = null;
-      return akun && { nama: akun.name || akun.username, email: akun.username };
+      if (akun) return { jenis: "365", nama: akun.name || akun.username, email: akun.username };
+      sesi = (document.cookie.match(/(?:^|; )portal-sesi=([0-9a-f]{64})(?:;|$)/) || [])[1] || "";
+      return sesi ? { jenis: "kode", nama: "", email: "" } : null;
+    },
+    simpanSesi: r => kue(r.sesi),
+    lupakanSesi: () => { sesi = ""; kue("", 0); },
+    // Tanda pengenal untuk script Google: bukti login 365, atau sesi kode email.
+    async kredensial(baru) {
+      if (akun) return { bukti: await this.bukti(baru) };
+      if (!sesi || baru) throw new Error("LOGIN");
+      return { sesi };
     },
 
     masuk: () => app.loginRedirect({ scopes: LOGIN, prompt: "select_account" }),
-    keluar: () => { sessionStorage.removeItem("izin-diminta"); return app.logoutRedirect({ account: akun }); },
+    async keluar() {
+      sessionStorage.removeItem("izin-diminta"); sessionStorage.removeItem("portal-izin");
+      if (akun) return app.logoutRedirect({ account: akun });
+      const lama = sesi; this.lupakanSesi(); localStorage.setItem("portal-keluar", String(Date.now()));
+      try { await fetch(c.skrip, { method: "POST", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true, body: JSON.stringify({ aksi: "keluar", sesi: lama }) }); } catch {}
+      location.assign(location.pathname);
+    },
 
     // Bukti login (ID token) untuk skrip data. Diperbarui bila hampir habis masa berlakunya.
     async bukti(baru) {

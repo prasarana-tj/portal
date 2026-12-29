@@ -7,9 +7,9 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Portal prasarana Transjakarta</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=20261229m">
-<link rel="stylesheet" href="voh.css?v=20261229m">
-<link rel="stylesheet" href="voh-portal.css?v=20261229m">
+<link rel="stylesheet" href="gaya.css?v=20261229o">
+<link rel="stylesheet" href="voh.css?v=20261229o">
+<link rel="stylesheet" href="voh-portal.css?v=20261229o">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -17,18 +17,33 @@
     <div class="merek"><b id="judul">Departemen Pengembangan Prasarana</b><span class="sub"><a id="ke-beranda" href="./" hidden><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Beranda</a><span id="subjudul">Portal terintegrasi</span></span></div>
     <div class="hd"><details class="akun" id="akun" hidden><summary aria-label="Akun"><i id="inisial" aria-hidden="true"></i><span id="nama"></span><svg class="bi panah-akun" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.500 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="kotak"><b id="nama-lengkap"></b><span id="email"></span><button class="butir" id="salin" type="button"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 5.500V3a1 1 0 0 1 1-1H13a1 1 0 0 1 1 1v6.500a1 1 0 0 1-1 1h-2.500M3 5.500h6.500a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6.500a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linejoin="round"/></svg><span role="status">Salin alamat login</span></button><button class="butir" id="keluar" type="button"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z"/><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg><span>Keluar</span></button></div></details><img class="logo" src="logo-tj.png" alt="Transjakarta" width="184" height="128"></div>
   </div>
-</div><nav class="rute" id="nav" aria-label="Menu" hidden><a href="./" aria-current="page">Beranda</a><a href="./?d=halte">Voice of Halte</a></nav></header>
+</div><nav class="rute" id="nav" aria-label="Menu" hidden><a href="./" aria-current="page">Beranda</a><a href="./?d=halte" id="nav-halte" hidden>Voice of Halte</a><a href="./?d=akses" id="nav-akses" hidden>Kelola akses</a></nav></header>
 <div class="strip" id="strip" aria-hidden="true"></div>
 <main>
   <section data-layar="publik" class="masuk" hidden><div class="in">
     <div><h1>Semua dashboard prasarana di satu portal</h1>
       <p class="lead">Voice of Halte dan dashboard lain untuk orang yang diberi akses.</p></div>
     <div class="pintu">
-      <h2>Masuk</h2><p>Untuk akun kantor Transjakarta dan tamu yang sudah diundang.</p>
       <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
-      <button class="btn" id="masuk">Masuk dengan Microsoft 365</button>
-      <hr><h3>Timesheet magang</h3><p>Untuk pemagang dan pembimbing, tanpa akun Microsoft 365.</p>
-      <a class="btn g" href="https://prasarana-tj.github.io/timesheet-maganghub/">Buka timesheet</a>
+      <div id="pintu-utama">
+        <h2>Masuk</h2><p>Untuk orang yang sudah diberi akses.</p>
+        <button class="btn" id="masuk">Masuk dengan Microsoft 365</button>
+        <button class="btn g" id="pakai-kode" type="button">Masuk dengan kode email</button>
+        <p class="kecil">Kode email untuk akun @transjakarta.co.id yang belum punya Microsoft 365.</p>
+        <hr><h3>Timesheet magang</h3><p>Untuk pemagang dan pembimbing.</p>
+        <a class="btn g" href="https://prasarana-tj.github.io/timesheet-maganghub/">Buka timesheet</a>
+      </div>
+      <div id="pintu-kode" hidden>
+        <h2>Masuk dengan kode email</h2>
+        <form data-langkah="email" class="form" novalidate><label>Email kantor<input name="email" type="email" maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="nama@transjakarta.co.id"></label><p class="galat" role="alert"></p><button class="btn" type="submit">Kirim kode</button></form>
+        <form data-langkah="kode" class="form" novalidate hidden><p class="mut">Kalau <b></b> sudah terdaftar, kode 6 angka sedang dikirim ke sana. Cek juga folder Spam. Kode berlaku 10 menit.</p><label>Kode 6 angka<input name="kode" class="kode" inputmode="numeric" maxlength="7" autocomplete="one-time-code"></label><p class="galat" role="alert"></p><button class="btn" type="submit">Masuk</button><button class="teks" type="button" data-ganti>Ganti email atau minta kode baru</button></form>
+        <div class="lain"><button class="teks" type="button" data-pintu="pintu-ajukan">Belum terdaftar? Minta akses</button><button class="teks" type="button" data-pintu="pintu-utama">Kembali</button></div>
+      </div>
+      <div id="pintu-ajukan" hidden>
+        <h2>Minta akses</h2><p>Pengelola portal akan memeriksa permintaan Anda.</p>
+        <form class="form" novalidate><label>Nama lengkap<input name="nama" maxlength="80" autocomplete="name"></label><label>Email kantor<input name="email" type="email" maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="nama@transjakarta.co.id"></label><label>Divisi atau instansi<input name="divisi" maxlength="80" autocomplete="organization"></label><label>Untuk apa aksesnya?<textarea name="alasan" maxlength="300" rows="3"></textarea></label><p class="galat" role="alert"></p><button class="btn" type="submit">Kirim permintaan</button></form>
+        <div class="lain"><button class="teks" type="button" data-pintu="pintu-utama">Kembali</button></div>
+      </div>
     </div>
   </div></section>
   <section data-layar="dalam" hidden>
@@ -38,7 +53,32 @@
     <div class="in badan">
       <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
       <div class="kartu dash" id="daftar"></div>
-      <p class="mut" id="memuat" role="status" hidden>Memeriksa pembaruan…</p>
+      <p class="mut" id="memuat" role="status" hidden>Memeriksa akses…</p>
+    </div>
+  </section>
+  <section data-layar="minta" hidden>
+    <div class="hero"><div class="in"><h1>Akun Anda belum punya akses</h1><p class="lead">Kirim permintaan, lalu pengelola portal akan memeriksanya.</p></div></div>
+    <div class="in badan sempit">
+      <div class="pesan" id="minta-tunggu" role="status" hidden><h3>Permintaan sudah terkirim</h3><p>Setelah disetujui, buka lagi halaman ini.</p></div>
+      <form class="form" id="minta-form" novalidate><label>Divisi atau instansi<input name="divisi" maxlength="80" autocomplete="organization"></label><label>Untuk apa aksesnya?<textarea name="alasan" maxlength="300" rows="3"></textarea></label><p class="galat" role="alert"></p><button class="btn" type="submit">Kirim permintaan</button></form>
+      <details class="lipat" id="minta-taut"><summary>Email kantor saya sudah didaftarkan</summary><p class="mut">Buktikan email kantor Anda sekali. Setelah itu akun Microsoft 365 ini langsung dikenali.</p>
+        <form data-langkah="email" class="form" novalidate><label>Email kantor<input name="email" type="email" maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="nama@transjakarta.co.id"></label><p class="galat" role="alert"></p><button class="btn" type="submit">Kirim kode</button></form>
+        <form data-langkah="kode" class="form" novalidate hidden><p class="mut">Kalau <b></b> sudah terdaftar, kode 6 angka sedang dikirim ke sana. Cek juga folder Spam. Kode berlaku 10 menit.</p><label>Kode 6 angka<input name="kode" class="kode" inputmode="numeric" maxlength="7" autocomplete="one-time-code"></label><p class="galat" role="alert"></p><button class="btn" type="submit">Hubungkan</button><button class="teks" type="button" data-ganti>Ganti email atau minta kode baru</button></form></details>
+    </div>
+  </section>
+  <section data-layar="kelola" hidden>
+    <div class="hero"><div class="in"><h1>Kelola akses</h1><p class="lead">Atur siapa yang boleh membuka setiap dashboard.</p></div></div>
+    <div class="in badan">
+      <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
+      <p class="mut" id="kelola-memuat" hidden>Memuat daftar…</p>
+      <div id="kelola-isi" hidden>
+        <p id="kelola-kabar" role="status"></p>
+        <h2 id="ajuan-judul">Permintaan akses</h2><div class="kartu" id="ajuan"></div>
+        <h2 id="orang-judul">Punya akses</h2><div class="kartu" id="orang"></div>
+        <p class="mut catatan">Izin Timesheet menampilkan tautannya di portal. Untuk masuk, orangnya juga harus terdaftar sebagai pembimbing di timesheet.</p>
+        <details class="lipat" id="tambah"><summary>Tambah orang</summary>
+          <form class="form" id="tambah-form" novalidate><label>Nama lengkap<input name="nama" maxlength="80" autocomplete="off"></label><label>Email kantor<input name="email" type="email" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nama@transjakarta.co.id"></label><label>Divisi<input name="divisi" maxlength="80" autocomplete="off"></label><div data-izin></div><p class="galat" role="alert"></p><button class="btn" type="submit">Tambahkan</button></form></details>
+      </div>
     </div>
   </section>
   <section data-layar="halte" hidden>
@@ -54,9 +94,10 @@
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
-<script src="config.js?v=20261229m"></script>
-<script src="auth-m365.js?v=20261229m"></script>
-<script src="halte.js?v=20261229m"></script>
-<script src="app.js?v=20261229m"></script>
+<script src="config.js?v=20261229o"></script>
+<script src="auth-m365.js?v=20261229o"></script>
+<script src="halte.js?v=20261229o"></script>
+<script src="akses.js?v=20261229o"></script>
+<script src="app.js?v=20261229o"></script>
 </body>
 </html>
