@@ -55,6 +55,19 @@
     masuk: () => app.loginRedirect({ scopes: LOGIN, prompt: "select_account" }),
     keluar: () => { sessionStorage.removeItem("izin-diminta"); return app.logoutRedirect({ account: akun }); },
 
+    // Bukti login (ID token) untuk skrip data. Diperbarui bila hampir habis masa berlakunya.
+    async bukti(baru) {
+      const minta = forceRefresh => app.acquireTokenSilent({ scopes: ["openid", "profile"], account: akun, forceRefresh, cacheLookupPolicy: forceRefresh ? msal.CacheLookupPolicy.RefreshToken : msal.CacheLookupPolicy.AccessTokenAndRefreshToken });
+      try {
+        let r = await minta(Boolean(baru));
+        if (!baru && !(r.idTokenClaims.exp > Date.now() / 1000 + 120)) r = await minta(true);
+        return r.idToken;
+      } catch (e) {
+        if (e instanceof msal.InteractionRequiredAuthError) throw new Error("LOGIN");
+        throw e;
+      }
+    },
+
     // Membaca semua baris satu SharePoint List. Kolom dikenali dari nama yang tampil di SharePoint,
     // karena List hasil impor Excel memakai nama internal seperti field_1.
     async baris(nama) {

@@ -7,9 +7,13 @@ window.PORTAL_CONFIG = {
   // Application (client) ID "Portal Pengembangan Prasarana" di Entra ID.
   clientId: "46554f19-3e8c-4ef3-b565-fbf5b8ba8f8d",
 
-  // Data dibaca dari SharePoint dengan akses milik orang yang masuk. Isi null bila hanya login yang dipakai.
+  // Voice of Halte: skrip Google yang memeriksa bukti login, lalu mengirim data ke akun yang terdaftar.
+  skrip: "https://script.google.com/macros/s/AKfycbwpwqvjmowRMOGNDrIw9E0DXidaBZh-iiuc2OFwx_yHh95xax3KVpGKJm96JL_EhnE7/exec",
+
+  // Cadangan lewat SharePoint, menunggu izin baca dari TI. Untuk memakainya, kosongkan skrip di atas.
+  // Isi daftar dengan "Portal" bila kartu di beranda diatur dari List SharePoint.
   sharepoint: {
-    host: "transportasijakarta.sharepoint.com", situs: "/sites/PortalDataPrasarana", daftar: "Portal",
+    host: "transportasijakarta.sharepoint.com", situs: "/sites/PortalDataPrasarana", daftar: null,
     halte: { data: "VoHData", suara: "VoHSuara" }
   }
 };

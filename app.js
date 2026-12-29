@@ -14,8 +14,10 @@
     IZIN: ["Izin baca data belum disetujui", "Minta TI menyetujui izin Sites.Selected untuk aplikasi portal ini."],
     AKSES: ["Data belum bisa dibuka", "Portal belum diberi izin membaca SharePoint, atau akun Anda belum punya akses ke data ini. Hubungi pengelola portal."],
     TIDAK_ADA: ["Data portal tidak ditemukan", "Periksa alamat situs dan nama daftar SharePoint di config.js."],
-    BELUM_ADA: ["Data Voice of Halte belum diisi", "Halaman ini akan terisi setelah datanya dimasukkan ke SharePoint."],
-    DATA_RUSAK: ["Data Voice of Halte belum lengkap", "Pembaruan data di SharePoint mungkin belum selesai. Coba muat ulang beberapa menit lagi, atau hubungi pengelola portal."],
+    BELUM_ADA: ["Data Voice of Halte belum diisi", "Halaman ini akan terisi setelah datanya dimasukkan."],
+    TIDAK_TERDAFTAR: ["Akun Anda belum terdaftar untuk Voice of Halte", "Minta pengelola portal menambahkan alamat login yang tampil di atas."],
+    LOGIN: ["Login perlu diperbarui", "Tekan Keluar, lalu masuk kembali."],
+    DATA_RUSAK: ["Data Voice of Halte belum lengkap", "Pembaruan data mungkin belum selesai. Coba muat ulang beberapa menit lagi, atau hubungi pengelola portal."],
     SKRIP: ["Halaman belum bisa dimuat lengkap", "Jaringan mungkin memblokir cdn.jsdelivr.net. Coba muat ulang halaman ini."]
   };
 
@@ -51,10 +53,11 @@
     $("#halte-info").hidden = false;
     document.body.classList.remove("di-halte");
     if (!halte) gambar([]);
-    if (!Masuk.adaData()) return pesan("Login berhasil", "Data dashboard belum disambungkan ke SharePoint.");
+    if (!halte && !(c && c.daftar)) return;
+    if (halte && !PORTAL_CONFIG.skrip && !(c && c.halte)) return pesan("Login berhasil", "Data dashboard belum disambungkan.");
     const tunggu = $(halte ? "#halte-memuat" : "#memuat"); tunggu.hidden = false;
     try {
-      if (halte) { await Halte.buka(c.halte); if (ini === giliran) { $("#halte-info").hidden = true; document.body.classList.add("di-halte"); } }
+      if (halte) { await Halte.buka(PORTAL_CONFIG); if (ini === giliran) { $("#halte-info").hidden = true; document.body.classList.add("di-halte"); } }
       else { const b = await Masuk.baris(c.daftar); if (ini === giliran) gambar(b); }
     } catch (e) { if (ini === giliran) gagalData(e); }
     finally { tunggu.hidden = true; }

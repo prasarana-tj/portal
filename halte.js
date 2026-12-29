@@ -76,16 +76,29 @@
     document.fonts?.ready.then(() => siap && satu("peta"));
   }
 
+  // Sumber utama: skrip Google yang memeriksa bukti login sebelum mengirim data (gzip, base64).
+  const buka = async teks => {
+    const bita = Uint8Array.from(atob(teks), h => h.charCodeAt(0));
+    return JSON.parse(await new Response(new Blob([bita]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+  };
+  async function dariSkrip(alamat) {
+    const minta = async baru => (await fetch(alamat, { method: "POST", credentials: "omit", referrerPolicy: "no-referrer", body: JSON.stringify({ bukti: await Masuk.bukti(baru) }) })).json();
+    let h = await minta(false);
+    if (h.galat === "LOGIN") h = await minta(true);
+    if (h.galat) throw new Error(h.galat);
+    return [susun(await buka(h.umum)), h.khusus ? susun(await buka(h.khusus)) : {}];
+  }
+  // Komentar asli ada di List terpisah. Tamu tidak punya akses, dan dashboard tetap terbuka tanpa isi komentar.
+  const dariSharePoint = nama => Promise.all([
+    Masuk.baris(nama.data).then(susun),
+    Masuk.baris(nama.suara).then(susun).catch(e => { if (e.message === "AKSES" || e.message === "TIDAK_ADA") return {}; throw e; })
+  ]);
+
   window.Halte = {
     lupakan() { terpasang = false; },
-    async buka(nama) {
+    async buka({ skrip: alamat, sharepoint }) {
       if (terpasang) return;
-      // Komentar asli ada di List terpisah. Tamu tidak punya akses, dan dashboard tetap terbuka tanpa isi komentar.
-      const [umum, khusus] = await Promise.all([
-        Masuk.baris(nama.data).then(susun),
-        Masuk.baris(nama.suara).then(susun).catch(e => { if (e.message === "AKSES" || e.message === "TIDAK_ADA") return {}; throw e; }),
-        siapkanAlat()
-      ]);
+      const [[umum, khusus]] = await Promise.all([alamat ? dariSkrip(alamat) : dariSharePoint(sharepoint.halte), siapkanAlat()]);
       for (const [id, kolom] of Object.entries(khusus)) {
         const t = umum[id]; if (!t) continue;
         for (const [k, nilai] of Object.entries(kolom)) {

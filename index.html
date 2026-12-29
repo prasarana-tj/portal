@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@azure/ https://cdn.jsdelivr.net/npm/d3@7.9.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://login.microsoftonline.com https://graph.microsoft.com; base-uri 'none'; form-action https://login.microsoftonline.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@azure/ https://cdn.jsdelivr.net/npm/d3@7.9.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com https://login.microsoftonline.com https://graph.microsoft.com; base-uri 'none'; form-action https://login.microsoftonline.com">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Portal prasarana Transjakarta</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=20261229">
-<link rel="stylesheet" href="voh.css?v=20261229">
+<link rel="stylesheet" href="gaya.css?v=20261229b">
+<link rel="stylesheet" href="voh.css?v=20261229b">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -43,15 +43,15 @@
   <section data-layar="halte" hidden>
     <div class="in badan" id="halte-info">
       <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
-      <p class="mut" id="halte-memuat" hidden>Memuat data dari SharePoint…</p>
+      <p class="mut" id="halte-memuat" hidden>Memuat data. Saat pertama dibuka bisa perlu sekitar 10 detik.</p>
     </div>
     <div id="halte-isi"></div>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
-<script src="config.js?v=20261229"></script>
-<script src="auth-m365.js?v=20261229"></script>
-<script src="halte.js?v=20261229"></script>
-<script src="app.js?v=20261229"></script>
+<script src="config.js?v=20261229b"></script>
+<script src="auth-m365.js?v=20261229b"></script>
+<script src="halte.js?v=20261229b"></script>
+<script src="app.js?v=20261229b"></script>
 </body>
 </html>
