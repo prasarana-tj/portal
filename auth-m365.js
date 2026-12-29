@@ -5,7 +5,7 @@
   const DATA = ["https://graph.microsoft.com/Sites.Selected"];
   // Izin SharePoint ikut diminta saat login, supaya admin TI cukup menyetujui satu kali.
   const LOGIN = ["openid", "profile", ...DATA];
-  let app, akun = null;
+  let app, akun = null, idSitus = null;
 
   async function token() {
     try {
@@ -55,15 +55,22 @@
     masuk: () => app.loginRedirect({ scopes: LOGIN, prompt: "select_account" }),
     keluar: () => { sessionStorage.removeItem("izin-diminta"); return app.logoutRedirect({ account: akun }); },
 
-    async baris() {
+    // Membaca semua baris satu SharePoint List. Kolom dikenali dari nama yang tampil di SharePoint,
+    // karena List hasil impor Excel memakai nama internal seperti field_1.
+    async baris(nama) {
       const t = await token(), s = c.sharepoint;
-      const situs = await graph(`${GRAPH}/sites/${s.host}:${s.situs}`, t);
-      const daftar = await graph(`${GRAPH}/sites/${situs.id}/lists/${encodeURIComponent(s.daftar)}`, t);
-      let url = `${GRAPH}/sites/${situs.id}/lists/${daftar.id}/items?expand=fields&$top=200`;
+      const situs = await (idSitus ??= graph(`${GRAPH}/sites/${s.host}:${s.situs}`, t).catch(e => { idSitus = null; throw e; }));
+      const daftar = `${GRAPH}/sites/${situs.id}/lists/${encodeURIComponent(nama)}`;
+      const kolom = (await graph(`${daftar}/columns?$select=name,displayName`, t)).value;
+      let url = `${daftar}/items?expand=fields&$top=500`;
       const semua = [];
       while (url) {
         const h = await graph(url, t);
-        semua.push(...h.value.map(x => x.fields));
+        for (const { fields } of h.value) {
+          const b = { ...fields };
+          for (const k of kolom) if (k.name in fields && !(k.displayName in b)) b[k.displayName] = fields[k.name];
+          semua.push(b);
+        }
         url = h["@odata.nextLink"];
       }
       sessionStorage.removeItem("izin-diminta");

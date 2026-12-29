@@ -5,37 +5,67 @@
 
   const el = (tag, teks, kelas) => { const e = document.createElement(tag); if (teks) e.textContent = teks; if (kelas) e.className = kelas; return e; };
   const lihat = id => { for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id; };
-  const pesan = (judul, isi) => { const p = $("#pesan"); p.hidden = !judul; $("#pesan-judul").textContent = judul || ""; $("#pesan-isi").textContent = isi || ""; };
+  const pesan = (judul, isi) => { for (const p of document.querySelectorAll("[data-pesan]")) { p.hidden = !judul; p.children[0].textContent = judul || ""; p.children[1].textContent = isi || ""; } };
 
   const tautan = v => { const u = v && typeof v === "object" ? v.Url : v; try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch { return null; } };
   const tanggal = v => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? "Data per " + d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" }) : ""; };
 
   const GALAT = {
     IZIN: ["Izin baca data belum disetujui", "Minta TI menyetujui izin Sites.Selected untuk aplikasi portal ini."],
-    AKSES: ["Akun Anda belum punya akses ke data ini", "Minta pemilik situs SharePoint menambahkan akun Anda, atau minta TI memeriksa izin aplikasi pada situs itu."],
-    TIDAK_ADA: ["Data portal tidak ditemukan", "Periksa alamat situs dan nama daftar SharePoint di config.js."]
+    AKSES: ["Data belum bisa dibuka", "Portal belum diberi izin membaca SharePoint, atau akun Anda belum punya akses ke data ini. Hubungi pengelola portal."],
+    TIDAK_ADA: ["Data portal tidak ditemukan", "Periksa alamat situs dan nama daftar SharePoint di config.js."],
+    BELUM_ADA: ["Data Voice of Halte belum diisi", "Halaman ini akan terisi setelah datanya dimasukkan ke SharePoint."],
+    DATA_RUSAK: ["Data Voice of Halte belum lengkap", "Pembaruan data di SharePoint mungkin belum selesai. Coba muat ulang beberapa menit lagi, atau hubungi pengelola portal."],
+    SKRIP: ["Halaman belum bisa dimuat lengkap", "Jaringan mungkin memblokir cdn.jsdelivr.net. Coba muat ulang halaman ini."]
   };
+
+  // Dipakai selama daftar di SharePoint masih kosong atau belum bisa dibaca.
+  const BAWAAN = [
+    { Title: "Voice of Halte", Keterangan: "Suara pelanggan tentang halte di media sosial", Tautan: location.origin + location.pathname + "?d=halte" },
+    { Title: "Timesheet magang", Keterangan: "Laporan harian pemagang dan tinjauan pembimbing", Tautan: "https://prasarana-tj.github.io/timesheet-maganghub/" }
+  ];
+  const buka = u => e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, "", u); arahkan(); };
 
   function gambar(baris) {
     const w = $("#daftar"); w.replaceChildren();
-    baris.sort((a, b) => (a.Urutan ?? 99) - (b.Urutan ?? 99));
-    for (const b of baris) {
-      const u = tautan(b.Tautan), k = el(u ? "a" : "div", "", "kartu");
-      if (u) { k.href = u; k.target = "_blank"; k.rel = "noopener noreferrer"; }
-      k.append(el("h3", b.Title), el("p", b.Keterangan, "mut"), el("p", b.Kondisi, "kondisi"), el("p", tanggal(b.DataPer), "kecil"));
+    const urut = [...(baris.length ? baris : BAWAAN)].sort((a, b) => (a.Urutan ?? 99) - (b.Urutan ?? 99));
+    for (const b of urut) {
+      const u = tautan(b.Tautan), k = el(u ? "a" : "div", "", "baris"), dalamPortal = u && u.startsWith(location.origin + location.pathname);
+      if (u) k.href = u;
+      if (dalamPortal) k.addEventListener("click", buka(u)); else if (u) { k.target = "_blank"; k.rel = "noopener noreferrer"; }
+      const kiri = el("div"), kanan = el("div", "", "isi");
+      kiri.append(el("h2", b.Title), el("p", b.Keterangan)); kanan.append(el("span", b.Kondisi), el("p", tanggal(b.DataPer)));
+      k.append(kiri, kanan); if (u) k.append(el("span", dalamPortal ? "›" : "↗", "panah"));
       w.append(k);
     }
-    if (!baris.length) pesan("Daftar masih kosong", "Tambahkan baris pertama di SharePoint, lalu muat ulang halaman ini.");
+  }
+
+  const gagalData = e => { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."])); console.error(e); };
+
+  // Alamat menentukan layar: ?d=halte membuka Voice of Halte, selain itu daftar dashboard.
+  let giliran = 0;
+  async function arahkan() {
+    const c = PORTAL_CONFIG.sharepoint, halte = new URLSearchParams(location.search).get("d") === "halte", ini = ++giliran;
+    pesan(); scrollTo(0, 0); lihat(halte ? "halte" : "dalam");
+    for (const n of document.querySelectorAll("#nav a")) if (n.dataset.ke === (halte ? "halte" : "dalam")) n.setAttribute("aria-current", "page"); else n.removeAttribute("aria-current");
+    $("#halte-info").hidden = false;
+    document.body.classList.remove("di-halte");
+    if (!halte) gambar([]);
+    if (!Masuk.adaData()) return pesan("Login berhasil", "Data dashboard belum disambungkan ke SharePoint.");
+    const tunggu = $(halte ? "#halte-memuat" : "#memuat"); tunggu.hidden = false;
+    try {
+      if (halte) { await Halte.buka(c.halte); if (ini === giliran) { $("#halte-info").hidden = true; document.body.classList.add("di-halte"); } }
+      else { const b = await Masuk.baris(c.daftar); if (ini === giliran) gambar(b); }
+    } catch (e) { if (ini === giliran) gagalData(e); }
+    finally { tunggu.hidden = true; }
   }
 
   async function dalam(orang) {
     $("#nama").textContent = orang.nama; $("#email").textContent = orang.email;
-    $("#siapa").hidden = false; lihat("dalam");
-    if (!Masuk.adaData()) return pesan("Login berhasil", "Data dashboard belum disambungkan ke SharePoint.");
-    $("#memuat").hidden = false;
-    try { gambar(await Masuk.baris()); }
-    catch (e) { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."])); console.error(e); }
-    finally { $("#memuat").hidden = true; }
+    $("#siapa").hidden = false; $("#nav").hidden = false;
+    addEventListener("popstate", arahkan);
+    for (const n of document.querySelectorAll("#nav a, #ke-beranda")) n.addEventListener("click", buka(n.href));
+    await arahkan();
   }
 
   function gagalMasuk(e) {

@@ -3,37 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@azure/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://login.microsoftonline.com https://graph.microsoft.com; base-uri 'none'; form-action https://login.microsoftonline.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@azure/ https://cdn.jsdelivr.net/npm/d3@7.9.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://login.microsoftonline.com https://graph.microsoft.com; base-uri 'none'; form-action https://login.microsoftonline.com">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Portal prasarana Transjakarta</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="gaya.css">
+<link rel="stylesheet" href="gaya.css?v=20261229">
+<link rel="stylesheet" href="voh.css?v=20261229">
 </head>
 <body>
 <header class="top"><div class="in">
-  <img class="logo" src="logo-tj.png" alt="Transjakarta" width="184" height="128">
-  <div class="merek">Departemen Pengembangan Prasarana<small>Portal terintegrasi</small></div>
-  <div class="siapa" id="siapa" hidden><div><b id="nama"></b><small id="email"></small></div><button class="btn" id="keluar">Keluar</button></div>
+  <div class="kepala">
+    <a class="merek" id="ke-beranda" href="./"><b>Departemen Pengembangan Prasarana</b><small>Portal terintegrasi</small></a>
+    <div class="siapa" id="siapa" hidden><div><b id="nama"></b><small id="email"></small></div><button class="btn" id="keluar">Keluar</button></div>
+    <img class="logo" src="logo-tj.png" alt="Transjakarta" width="184" height="128">
+  </div>
+  <nav id="nav" aria-label="Menu" hidden><a href="./" data-ke="dalam">Beranda</a><a href="./?d=halte" data-ke="halte">Voice of Halte</a></nav>
 </div></header>
 <div class="strip" id="strip" aria-hidden="true"></div>
-<main><div class="in">
-  <div class="pesan" id="pesan" role="status" hidden><h2 id="pesan-judul"></h2><p id="pesan-isi"></p></div>
-  <section data-layar="publik" hidden>
-    <h1>Masuk untuk membuka dashboard</h1>
-    <p class="lead">Dashboard pekerjaan, KPI, dan suara halte hanya untuk orang yang didaftarkan: akun kantor Transjakarta, atau email tamu yang sudah diundang.</p>
-    <p class="aksi"><button class="btn" id="masuk">Masuk dengan Microsoft 365</button></p>
-    <div class="terbuka"><h2>Tanpa akun Microsoft 365</h2>
-      <div class="daftar"><a class="kartu" href="https://prasarana-tj.github.io/timesheet-maganghub/"><h3>Timesheet magang</h3><p class="mut">Untuk pemagang dan pembimbing. Masuk dengan email yang terdaftar.</p></a></div></div>
-  </section>
+<main>
+  <section data-layar="publik" class="masuk" hidden><div class="in">
+    <div><h1>Semua dashboard prasarana di satu portal</h1>
+      <p class="lead">Voice of Halte dan dashboard lain untuk orang yang diberi akses.</p></div>
+    <div class="pintu">
+      <h2>Masuk</h2><p>Untuk akun kantor Transjakarta dan tamu yang sudah diundang.</p>
+      <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
+      <button class="btn" id="masuk">Masuk dengan Microsoft 365</button>
+      <hr><h3>Timesheet magang</h3><p>Untuk pemagang dan pembimbing, tanpa akun Microsoft 365.</p>
+      <a class="btn g" href="https://prasarana-tj.github.io/timesheet-maganghub/">Buka timesheet</a>
+    </div>
+  </div></section>
   <section data-layar="dalam" hidden>
-    <h1>Dashboard prasarana</h1>
-    <p class="lead" id="memuat" hidden>Memuat data dari SharePoint…</p>
-    <div class="daftar" id="daftar"></div>
+    <div class="hero"><div class="in"><h1>Dashboard prasarana</h1><p class="lead">Pilih dashboard yang ingin dibuka.</p></div></div>
+    <div class="in badan">
+      <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
+      <p class="mut" id="memuat" hidden>Memuat data dari SharePoint…</p>
+      <div class="kartu dash" id="daftar"></div>
+    </div>
   </section>
-</div></main>
+  <section data-layar="halte" hidden>
+    <div class="in badan" id="halte-info">
+      <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
+      <p class="mut" id="halte-memuat" hidden>Memuat data dari SharePoint…</p>
+    </div>
+    <div id="halte-isi"></div>
+  </section>
+</main>
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
-<script src="config.js"></script>
-<script src="auth-m365.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=20261229"></script>
+<script src="auth-m365.js?v=20261229"></script>
+<script src="halte.js?v=20261229"></script>
+<script src="app.js?v=20261229"></script>
 </body>
 </html>
