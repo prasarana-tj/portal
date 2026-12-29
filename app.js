@@ -67,7 +67,12 @@
   }
 
   async function dalam(orang) {
-    $("#nama").textContent = orang.nama; $("#email").textContent = orang.email;
+    $("#nama").textContent = $("#nama-lengkap").textContent = orang.nama; $("#akun").hidden = false;
+    const kata = orang.nama.split(/[^\p{L}]+/u).filter(Boolean); $("#inisial").textContent = ((kata[0] || "?")[0] + (kata.length > 1 ? kata[kata.length - 1][0] : "")).toUpperCase();
+    // Kotak akun tertutup bila menekan di luar atau Escape.
+    addEventListener("click", e => { if (!$("#akun").contains(e.target)) $("#akun").open = false; });
+    addEventListener("keydown", e => { if (e.key === "Escape" && $("#akun").open) { $("#akun").open = false; $("#akun summary").focus(); } });
+    $("#email").textContent = orang.email;
     $("#keluar").hidden = false;
     addEventListener("popstate", arahkan);
     for (const n of document.querySelectorAll("#nav a, #ke-beranda")) n.addEventListener("click", buka(n.href));
@@ -90,7 +95,7 @@
     let orang = null;
     try { orang = await Masuk.mulai(); } catch (e) { gagalMasuk(e); }
     tombol.addEventListener("click", async () => { tombol.disabled = true; pesan(); try { await Masuk.masuk(); } catch (e) { gagalMasuk(e); tombol.disabled = false; } });
-    $("#keluar").addEventListener("click", () => Masuk.keluar());
+    for (const n of document.querySelectorAll("[data-keluar]")) n.addEventListener("click", () => Masuk.keluar());
     if (orang) await dalam(orang); else lihat("publik");
   }
   mulai();
