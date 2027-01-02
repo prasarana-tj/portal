@@ -1,7 +1,7 @@
 (() => {
   // Sesaat setelah versi baru tayang, browser bisa memakai halaman lama dari simpanannya bersama skrip baru.
   // Kalau nomornya berbeda, halaman diambil ulang satu kali. Samakan RILIS dengan ?v= di index.html.
-  const RILIS = "20270102zb";
+  const RILIS = "20270102zc";
   if (!(document.currentScript?.src || "").endsWith("?v=" + RILIS) && sessionStorage.getItem("portal-rilis") !== RILIS) {
     sessionStorage.setItem("portal-rilis", RILIS);
     location.reload();

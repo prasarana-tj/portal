@@ -28,7 +28,7 @@ window.Kiriman = (() => {
 
   /* ---------- unggah: langsung ke Google Drive, atau sepotong-sepotong lewat script bila jaringan menahannya ---------- */
   const POTONG = 8 * 1024 * 1024; let titip = false;
-  const taruh = (alamat, berkas, maju) => new Promise((ok, gagal) => { const x = new XMLHttpRequest(); x.open("PUT", alamat); x.upload.onprogress = e => maju(e.loaded); x.onload = () => x.status < 300 ? ok() : gagal(new Error("UNGGAH")); x.onerror = () => gagal(new Error("JARINGAN")); x.send(berkas); });
+  const taruh = (alamat, berkas, maju) => new Promise((ok, gagal) => { const x = new XMLHttpRequest(); x.open("PUT", alamat); x.upload.onprogress = e => maju(e.loaded); x.onload = () => x.status < 300 ? ok() : gagal(new Error("UNGGAH")); x.onerror = () => gagal(new Error("JARINGAN")); x.send(berkas.slice(0, berkas.size, "")); }); // tanpa jenis berkas, supaya jenis yang ditetapkan script tetap berlaku
   const teks64 = b => new Promise((ok, gagal) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(",") + 1)); r.onerror = () => gagal(new Error("UNGGAH")); r.readAsDataURL(b); });
   async function lewatScript(alamat, berkas, maju, bagian) {
     for (let dari = 0; dari < berkas.size; dari += POTONG) { await bagian({ alamat, dari, total: berkas.size, data: await teks64(berkas.slice(dari, dari + POTONG)) }); maju(Math.min(dari + POTONG, berkas.size)); }
