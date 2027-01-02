@@ -99,7 +99,7 @@
   // Izin dari kunjungan terakhir di tab ini dipakai dulu supaya beranda langsung tampil, lalu dicocokkan dengan script.
   let tertaut = false;
   function terimaStatus(s) {
-    status = s; if (!s.terdaftar) sessionStorage.removeItem("portal-izin"); else sessionStorage.setItem("portal-izin", JSON.stringify({ milik: orang.email, s }));
+    status = s; Masuk.tandai(Boolean(s.terdaftar && s.izin?.timesheet)); if (!s.terdaftar) sessionStorage.removeItem("portal-izin"); else sessionStorage.setItem("portal-izin", JSON.stringify({ milik: orang.email, s }));
     if (orang.jenis === "kode") { orang.nama = s.nama; orang.email = s.email; tandaiAkun(); }
     $("#nav-halte").hidden = !s.izin?.halte; $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
   }
@@ -141,13 +141,21 @@
     else pesan("Login Microsoft 365 belum berhasil", "Coba lagi, atau pakai kode lewat email." + (nomor ? ` (${nomor})` : ""));
   }
 
+  // Halaman masuk yang masih terbuka ikut masuk saat orangnya masuk di timesheet atau di tab portal lain.
+  function tungguTimesheet() {
+    const t = Masuk.diTimesheet(); $("#lanjut-timesheet").hidden = !t || Boolean(t.h);
+    addEventListener("storage", e => {
+      if (!orang && e.newValue && ["portal-masuk", "tsm-pembimbing"].includes(e.key) && !$("#pintu-utama").hidden) { sessionStorage.removeItem("portal-coba"); location.reload(); }
+    });
+  }
+
   async function mulai() {
     if (!Masuk.siap()) { Akses.siapkanPublik(); lihat("publik"); $("#masuk").disabled = true; return pesan("Login belum aktif", "Client ID dari Microsoft Entra ID belum diisi di config.js."); }
     // Kembali dari Microsoft: tampilkan bahwa login sedang diperiksa, bukan halaman kosong.
     if (/[#&]code=/.test(location.hash) && !Masuk.jendelaKecil()) { lihat("publik"); Akses.tunggu("Sedang masuk…", "Akun Microsoft sedang diperiksa."); }
     Halte.siapkanAlat();
     let galat = null;
-    try { orang = await Masuk.mulai(); } catch (e) { galat = e; }
+    try { orang = await Masuk.mulai(() => { lihat("publik"); Akses.tunggu("Sedang masuk…", "Login timesheet Anda dipakai juga di portal."); }); } catch (e) { galat = e; }
     let ke = 0;
     const masuk = async () => {
       const ini = ++ke; pesan();
@@ -161,7 +169,7 @@
     // Kembali ke halaman ini lewat tombol mundur di ponsel: jangan tertahan di layar menunggu.
     addEventListener("pageshow", e => { if (e.persisted && !orang) Akses.buka("pintu-utama", false); });
     $("#keluar").addEventListener("click", () => Masuk.keluar());
-    if (orang) await dalam(); else { lihat("publik"); Akses.siapkanPublik(); if (galat) gagalMasuk(galat); }
+    if (orang) await dalam(); else { lihat("publik"); Akses.siapkanPublik(); if (galat) gagalMasuk(galat); tungguTimesheet(); }
   }
   mulai();
 })();

@@ -7,7 +7,12 @@
   const LOGIN = ["openid", "profile", ...DATA];
   let app, akun = null, sesi = "", idSitus = null;
   // Sesi kode email disimpan di cookie sesi: berlaku di semua tab sampai browser ditutup, paling lama 12 jam.
-  const KUE = "portal-sesi", kue = (v, umur) => { document.cookie = `${KUE}=${v}; path=${location.pathname.replace(/[^/]*$/, "")}; secure; samesite=strict${umur === 0 ? "; max-age=0" : ""}`; };
+  // Cookie berlaku untuk seluruh situs, karena timesheet di alamat yang sama ikut memakainya (satu login untuk keduanya).
+  const kue = (nama, v, path = "/") => { document.cookie = `${nama}=${v}; path=${path}; secure; samesite=strict${v ? "" : "; max-age=0"}`; };
+  const sesiKue = v => { kue("portal-sesi", "", location.pathname.replace(/[^/]*$/, "")); kue("portal-sesi", v); };
+  const sinyal = nama => { try { localStorage.setItem(nama, String(Date.now())); } catch {} };
+  // Ditulis halaman timesheet selama seorang pembimbing masuk di sana. h: alamat login 365, kosong bila masuk dengan kode email.
+  const diTimesheet = () => { try { const v = JSON.parse(localStorage.getItem("tsm-pembimbing")); return v && typeof v.h === "string" ? v : null; } catch { return null; } };
 
   const orangnya = () => ({ jenis: "365", nama: akun.name || akun.username, email: akun.username });
 
@@ -55,7 +60,12 @@
     pakaiJendela: () => Boolean(window.BroadcastChannel) && matchMedia("(min-width: 761px) and (pointer: fine)").matches,
     adaData: () => Boolean(c.sharepoint),
 
-    async mulai() {
+    diTimesheet,
+    // Login portal yang punya izin Timesheet diberitahukan ke halaman timesheet, supaya di sana tidak perlu login lagi.
+    tandai(pembimbing) { kue("portal-akun", akun && pembimbing ? encodeURIComponent(akun.username) : ""); },
+
+    // saatLanjut dipanggil bila login dilanjutkan dari timesheet, sebelum halaman berpindah sebentar ke Microsoft.
+    async mulai(saatLanjut) {
       if (jendelaKecil()) await teruskan();
       app = new msal.PublicClientApplication({
         auth: {
@@ -70,16 +80,26 @@
       await app.initialize();
       // Keluar di satu tab juga menutup tab lain, supaya data tidak tertinggal di layar.
       app.addEventCallback(k => { if (k.eventType === "msal:logoutSuccess") localStorage.setItem("portal-keluar", String(Date.now())); });
-      addEventListener("storage", e => { if (e.key === "portal-keluar" && e.newValue) location.reload(); });
-      const hasil = await app.handleRedirectPromise();
+      addEventListener("storage", e => { if (e.key === "portal-keluar" && e.newValue) { sessionStorage.removeItem("portal-izin"); location.reload(); } });
+      const diam = sessionStorage.getItem("portal-coba") === "jalan"; if (diam) sessionStorage.setItem("portal-coba", "sudah");
+      // Login diam-diam yang ditolak Microsoft bukan galat: tampilkan halaman masuk biasa.
+      const hasil = await app.handleRedirectPromise().catch(e => { if (!diam) throw e; console.warn(e.errorCode); return null; });
       akun = (hasil && hasil.account) || app.getAllAccounts()[0] || null;
       if (akun && akun.tenantId !== c.tenantId) akun = null;
-      if (akun) return orangnya();
+      if (akun) { sessionStorage.removeItem("portal-coba"); if (hasil) sinyal("portal-masuk"); return orangnya(); }
       sesi = (document.cookie.match(/(?:^|; )portal-sesi=([0-9a-f]{64})(?:;|$)/) || [])[1] || "";
-      return sesi ? { jenis: "kode", nama: "", email: "" } : null;
+      if (sesi) return { jenis: "kode", nama: "", email: "" };
+      // Sudah masuk di timesheet dengan akun 365: pakai akun itu tanpa bertanya lagi. Dicoba sekali per tab.
+      const t = diTimesheet();
+      if (t && t.h && !sessionStorage.getItem("portal-coba")) {
+        sessionStorage.setItem("portal-coba", "jalan"); saatLanjut?.();
+        await app.loginRedirect({ scopes: LOGIN, prompt: "none", loginHint: t.h });
+        return new Promise(() => {}); // halaman sedang berpindah
+      }
+      return null;
     },
-    simpanSesi: r => kue(r.sesi),
-    lupakanSesi: () => { sesi = ""; kue("", 0); },
+    simpanSesi: r => { sesiKue(r.sesi); sinyal("portal-masuk"); },
+    lupakanSesi: () => { sesi = ""; sesiKue(""); },
     // Tanda pengenal untuk script Google: bukti login 365, atau sesi kode email.
     async kredensial(baru) {
       if (akun) return { bukti: await this.bukti(baru) };
@@ -94,7 +114,7 @@
       try {
         const r = await app.loginPopup({ ...minta, overrideInteractionInProgress: true, popupWindowAttributes: { popupSize: { width: 520, height: 700 } } });
         if (r.account.tenantId !== c.tenantId) throw new Error("LOGIN");
-        akun = r.account; return orangnya();
+        akun = r.account; sinyal("portal-masuk"); return orangnya();
       } catch (e) {
         if (e.errorCode === "interaction_in_progress_cancelled") return null;
         // Browser memblokir jendela kecil: pindah halaman seperti biasa.
@@ -104,6 +124,8 @@
     },
     async keluar() {
       sessionStorage.removeItem("izin-diminta"); sessionStorage.removeItem("portal-izin");
+      // Keluar berlaku juga di timesheet. Penandanya tetap ada sampai timesheet dibuka, kalau tabnya sedang tertutup.
+      localStorage.removeItem("tsm-pembimbing"); localStorage.removeItem("tsm-portal"); sinyal("tsm-keluar"); kue("portal-akun", "");
       if (akun) return app.logoutRedirect({ account: akun });
       const lama = sesi; this.lupakanSesi(); localStorage.setItem("portal-keluar", String(Date.now()));
       try { await fetch(c.skrip, { method: "POST", credentials: "omit", referrerPolicy: "no-referrer", keepalive: true, body: JSON.stringify({ aksi: "keluar", sesi: lama }) }); } catch {}
