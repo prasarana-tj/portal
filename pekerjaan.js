@@ -165,6 +165,15 @@
   window.Pekerjaan = {
     siapkan() { ambil().catch(() => {}); },
     adaData: () => Boolean(data),
-    async buka() { await ambil(); gambar(); }
+    async buka() { await ambil(); const b = new URLSearchParams(location.search).get("bagian"); if (b) tab = b; gambar(); },
+    // Ringkasan untuk Beranda, dengan hitungan status yang sama seperti di halaman ini.
+    async sorotan() {
+      await ambil(); const kini = hariIni(), semua = data.proyek.map(p => ({ ...p, st: nilai(p, kini) })), k = data.kpi.y26, POLA = { cek: "cek", jalan: "jalan", mulai: "mulai", pelihara: "beres", rencana: "rencana" };
+      return {
+        bagian: Object.keys(POLA).map(s => ({ s: POLA[s], kunci: s, nama: STATUS[s][0], n: semua.filter(p => p.st[0] === s).length })),
+        tempo: semua.filter(p => ["jalan", "pelihara"].includes(p.st[0]) && -p.st[2] <= 45).map(p => ({ nama: p.n, ket: `${p.st[0] === "jalan" ? "Selesai" : "BAST 2"} ${tgl(p.st[0] === "jalan" ? p.kt.s : p.kt.b2)}`, hari: -p.st[2], s: p.st[0] === "jalan" ? "jalan" : "beres" })),
+        kpi: { bulan: k.isi, tahun: 2026, nilai: k.total[k.isi], bobot: k.bobot[k.isi], isi: BLN.map((label, i) => ({ label, judul: `${BULAN[i]} 2026`, n: i > k.isi || k.total[i] == null ? null : k.total[i] / k.bobot[i] * 100 })) }
+      };
+    }
   };
 })();

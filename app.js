@@ -1,7 +1,7 @@
 (() => {
   // Sesaat setelah versi baru tayang, browser bisa memakai halaman lama dari simpanannya bersama skrip baru.
   // Kalau nomornya berbeda, halaman diambil ulang satu kali. Samakan RILIS dengan ?v= di index.html.
-  const RILIS = "20270102j";
+  const RILIS = "20270102m";
   if (!(document.currentScript?.src || "").endsWith("?v=" + RILIS) && sessionStorage.getItem("portal-rilis") !== RILIS) {
     sessionStorage.setItem("portal-rilis", RILIS);
     location.reload();
@@ -46,9 +46,12 @@
   const IKON = {
     halte: "M4 5h16v11h-9l-4.500 4v-4H4zM8 9h8M8 12h5",
     timesheet: "M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2M9 2.5h6v3H9zM8.500 13l2.500 2.500 4.500-5",
+    kpi: "M4 20h16M6 20v-6h3v6M11 20V9h3v11M16 20V4h3v16",
+    tugas: "M4 6l1.500 1.500L8 5M4 12l1.500 1.500L8 11M4 18l1.500 1.500L8 17M11 6.500h9M11 12.500h9M11 18.500h9",
     absensi: "M4 5.500h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4",
     pekerjaan: "M4 5h9v4H4zM8 10.500h9v4H8zM12 16h8v4h-8z",
     gambar: "M4 20 20 4v16zM10 17h7v-7M4 20h16",
+    "data-halte": "M3 8h18M5 8l2-3h10l2 3M6 8v11M18 8v11M3 19h18M9 12h6v7M9 12v7",
     lain: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"
   };
   const ikon = nama => { const d = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(d.namespaceURI, "path"); d.setAttribute("viewBox", "0 0 24 24"); d.setAttribute("aria-hidden", "true"); p.setAttribute("d", IKON[nama] || IKON.lain); d.append(p); const i = el("i", "", "ikon"); i.append(d); return i; };
@@ -57,7 +60,7 @@
     const w = $("#daftar"); w.replaceChildren();
     const urut = [...(baris.length ? baris : BAWAAN)].filter(b => !b.izin || status?.izin[b.izin]).sort((a, b) => (a.Urutan ?? 99) - (b.Urutan ?? 99));
     if (!urut.length) { w.append(el("p", "Belum ada dashboard untuk akun Anda. Hubungi pengelola portal.", "kosong kartu")); return; }
-    const lain = el("div", "", "lain");
+    const lain = el("div", "", "lain"), grup = el("div", "", "vis-grup");
     for (const b of urut) {
       const u = tautan(b.Tautan), k = el(u ? "a" : "div", "", "kartu menu"), dalamPortal = u && u.startsWith(location.origin + location.pathname);
       if (u) k.href = u;
@@ -66,20 +69,10 @@
       if (u && !dalamPortal) judul.append(el("span", " (terbuka di tab baru)", "baca"));
       const ket = [b.Kondisi, tanggal(b.DataPer)].filter(Boolean).join(" · "); if (ket) isi.append(el("p", ket, "ket"));
       k.append(ikon(b.ikon || b.izin), isi); if (u) k.append(el("span", dalamPortal ? "›" : "↗", "panah"));
-      if (b.izin === "halte" && PORTAL_CONFIG.skrip) { k.classList.add("utama"); cuplikan(k); w.prepend(k); } else lain.append(k);
+      if (PORTAL_CONFIG.skrip && Beranda.punya(b.izin)) grup.append(...Beranda.kartu(b, ikon, buka)); else lain.append(k);
     }
+    if (grup.children.length) { w.append(grup); Beranda.tempo(w, status.izin); }
     if (lain.children.length) w.append(lain);
-  }
-
-  // Cuplikan Voice of Halte memakai data yang memang sudah diambil sejak login, jadi tidak menambah waktu tunggu.
-  function cuplikan(k) {
-    const c = el("div", "", "cuplikan"); c.append(el("p", "Halte yang paling banyak diminta diperbaiki"));
-    const tgl = el("p", "\u00a0", "ket"); k.querySelector(":scope > div").append(tgl);
-    const daftar = el("ol"); for (let i = 0; i < 4; i++) daftar.append(el("li", "", "tunggu")); c.append(daftar); k.append(c);
-    Halte.cuplikan(PORTAL_CONFIG).then(({ atas, sampai }) => {
-      daftar.replaceChildren(...atas.map(h => { const l = el("li"), b = el("i"); b.style.setProperty("--p", h.akun / atas[0].akun * 100 + "%"); l.append(el("span", h.nama), b, el("b", h.akun + " akun")); return l; }));
-      if (sampai) tgl.textContent = "Data sampai " + sampai; else tgl.remove();
-    }).catch(() => { c.remove(); tgl.remove(); });
   }
 
   const gagalData = e => { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."]));
