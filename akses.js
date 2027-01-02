@@ -6,7 +6,9 @@
   const IZIN = [
     ["halte", "Voice of Halte", "Dashboard suara pelanggan tentang halte"],
     ["komentar", "Isi komentar pelanggan", "Teks asli komentar di Voice of Halte"],
-    ["timesheet", "Timesheet (pembimbing)", "Meninjau laporan semua pemagang"]
+    ["timesheet", "Timesheet (pembimbing)", "Meninjau laporan semua pemagang"],
+    ["pekerjaan", "Pekerjaan prasarana", "Jadwal proyek dan KPI, tanpa nilai rupiah"],
+    ["anggaran", "Anggaran", "Nilai RKA di Pekerjaan prasarana"]
   ];
   const PESAN = {
     EMAIL: "Periksa lagi alamat emailnya.", EMAIL_KANTOR: "Pakai alamat email @transjakarta.co.id.",
@@ -117,10 +119,10 @@
     const w = el("div", null, { className: "izin" }), nilai = { ...izin };
     const kotak = IZIN.map(([k, nama, ket]) => {
       const i = el("input", null, { type: "checkbox", checked: Boolean(izin[k]) }); for (const [a, v] of [["role", "switch"], ["aria-label", nama], ["aria-description", ket]]) i.setAttribute(a, v);
-      i.addEventListener("change", async () => { nilai[k] = i.checked; if (k === "halte" && !i.checked) nilai.komentar = false; atur(); await ubah?.({ ...nilai }, w); });
+      i.addEventListener("change", async () => { nilai[k] = i.checked; if (k === "halte" && !i.checked) nilai.komentar = false; if (k === "pekerjaan" && !i.checked) nilai.anggaran = false; atur(); await ubah?.({ ...nilai }, w); });
       const l = el("label", [el("span", [el("b", nama), el("small", ket)]), i]); w.append(l); return [k, i, l];
     });
-    const atur = () => { for (const [k, i, l] of kotak) { i.checked = Boolean(nilai[k]); if (k === "komentar") { i.disabled = tamu || !nilai.halte; l.title = tamu ? "Tidak tersedia untuk tamu luar Transjakarta" : nilai.halte ? "" : "Nyalakan Voice of Halte dulu"; } } };
+    const atur = () => { for (const [k, i, l] of kotak) { i.checked = Boolean(nilai[k]); if (k === "anggaran") { i.disabled = !nilai.pekerjaan; l.title = nilai.pekerjaan ? "" : "Nyalakan Pekerjaan prasarana dulu"; } if (k === "komentar") { i.disabled = tamu || !nilai.halte; l.title = tamu ? "Tidak tersedia untuk tamu luar Transjakarta" : nilai.halte ? "" : "Nyalakan Voice of Halte dulu"; } } };
     atur(); w.nilai = nilai; w.pasang = v => { Object.assign(nilai, v); atur(); };
     return w;
   };
