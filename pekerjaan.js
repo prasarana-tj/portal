@@ -254,6 +254,8 @@
     terima(k, baris) { if (!data) return; if (baris) data.perkembangan[k] = baris; else delete data.perkembangan[k]; if (tab === "proyek" && $("#pekerjaan-isi").firstChild) { bukaLagi = k; gambar(); } },
     siapkan() { ambil().catch(() => {}); },
     adaData: () => Boolean(data),
-    async buka() { await ambil(); gambar(); }
+    async buka() { await ambil(); gambar(); },
+    // Dipakai profil halte: nama pekerjaan dan keadaannya hari ini.
+    async ringkas() { await ambil(); const kini = hariIni(); return data.proyek.map(p => { const s = nilai(p, kini); return { n: p.n, st: STATUS[s[0]][0], ket: s[1] }; }); }
   };
 })();

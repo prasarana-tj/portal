@@ -122,6 +122,16 @@
     if (uji.length) lipat("Lihat cara dan hasil ujinya", uji, () => satu("uiv"));
   }
 
+  // Panel satu halte menautkan ke profilnya di Data halte: luas, fasilitas, dan kondisi bangunannya.
+  async function keDataHalte(el) {
+    const h = el.querySelector(".pf > h2"); if (!h || !window.DataHalte) return;
+    let u = null; try { u = await DataHalte.alamat(h.textContent); } catch { return; }
+    if (!u || !h.isConnected || h.nextElementSibling?.matches(".ke-data")) return;
+    const a = document.createElement("a"); a.className = "ke-data"; a.href = u; a.textContent = "Luas, fasilitas, dan pekerjaannya";
+    a.addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); DataHalte.ke(u); });
+    h.after(a);
+  }
+
   let pengamat = null, terpasang = false;
   function pasang(wadah, data) {
     pengamat?.disconnect();
@@ -141,7 +151,7 @@
     const gambar = new Map(); let siap = false;
     const satu = nama => {
       for (const el of wadah.querySelectorAll(`[data-draw="${nama}"]`)) {
-        try { gambar.get(nama)(el); } catch (e) { console.error(nama, e); el.textContent = "Bagian ini belum bisa digambar."; }
+        try { gambar.get(nama)(el); if (nama === "sisi") keDataHalte(el); } catch (e) { console.error(nama, e); el.textContent = "Bagian ini belum bisa digambar."; }
       }
     };
     const semua = () => { for (const nama of gambar.keys()) satu(nama); };
@@ -203,6 +213,19 @@
     siapkanAlat() { siapkanAlat().catch(() => {}); },
     siapkanData(c) { if (c.skrip) ambil(c).catch(() => {}); },
     terbuka: () => terpasang,
+    // Untuk profil halte: ringkasan, kapasitas, dan laporan pelanggan. Halte bisa tercatat dengan nama lain di sini.
+    async tentang(c, nama) {
+      const d = await ambil(c), isi = id => d[id] ? tabel(d[id]) : [], satu = id => nama.map(n => isi(id).find(r => r.titik === n)).filter(Boolean).pop();
+      const titik = satu("titik"), prasarana = satu("prasarana");
+      return { titik, prasarana, nama: (titik || prasarana)?.titik, laporan: isi("laporan").filter(r => nama.includes(r.halte)).sort((a, b) => b.tanggal.localeCompare(a.tanggal)) };
+    },
+    // Membuka satu halte di peta, lewat kotak pencarian yang sama dengan yang dipakai orang.
+    pilih(nama) {
+      const w = document.querySelector("#halte-isi [data-draw=cari]"), i = w?.querySelector("input"); if (!i) return;
+      i.value = nama; i.dispatchEvent(new Event("input"));
+      [...w.querySelectorAll("li")].find(l => l.firstChild?.textContent === nama)?.click();
+      i.blur(); document.querySelector("#peta")?.scrollIntoView();
+    },
     async buka(c, saatData) {
       if (terpasang) return;
       const [umum] = await Promise.all([ambil(c), siapkanAlat()]);
