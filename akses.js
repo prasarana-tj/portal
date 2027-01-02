@@ -2,7 +2,7 @@
 // Semua izin diperiksa oleh script Google. Halaman ini hanya menampilkan hasilnya.
 (() => {
   const $ = s => document.querySelector(s);
-  const IZIN = [["halte", "Voice of Halte"], ["komentar", "Isi komentar pelanggan"], ["timesheet", "Timesheet (pembimbing)"]];
+  const IZIN = [["halte", "Voice of Halte"], ["komentar", "Isi komentar pelanggan"], ["timesheet", "Timesheet (pembimbing)"], ["absensi", "Absensinya sendiri"]];
   const PESAN = {
     EMAIL: "Periksa lagi alamat emailnya.", EMAIL_KANTOR: "Pakai alamat email @transjakarta.co.id.",
     ISIAN: "Lengkapi nama, divisi, dan alasannya.", BATAS: "Terlalu banyak percobaan. Coba lagi satu jam lagi.",
@@ -141,7 +141,7 @@
       const f = $("#tambah-form"), c = centang({ halte: true }, false); f.querySelector("[data-izin]").append(c);
       formulir(f, async v => { await minta("tambah", { ...v, izin: c.nilai }); tutup(); await muat(); kabar(`${v.nama} sudah ditambahkan dan bisa langsung masuk ke portal.`); });
       const buka = $("#tambah-buka"), lihat = ya => { $("#tambah").hidden = !ya; buka.setAttribute("aria-expanded", ya); };
-      const tutup = () => { f.reset(); f.querySelector(".galat").textContent = ""; c.pasang({ halte: true, komentar: false, timesheet: false }); lihat(false); buka.focus({ preventScroll: true }); };
+      const tutup = () => { f.reset(); f.querySelector(".galat").textContent = ""; c.pasang({ halte: true, komentar: false, timesheet: false, absensi: false }); lihat(false); buka.focus({ preventScroll: true }); };
       buka.addEventListener("click", () => { if (!$("#tambah").hidden) return tutup(); lihat(true); f.elements.nama.focus(); });
       $("#tambah-batal").addEventListener("click", tutup);
       $("#tunda-ulang").addEventListener("click", async e => { e.target.disabled = true; const r = await coba(() => minta("sinkron"), ""); if (r) kabar(r.timesheet === "ok" ? "Timesheet sudah menerima daftar terbaru." : "Timesheet masih belum bisa dihubungi. Coba lagi nanti.", r.timesheet !== "ok"); e.target.disabled = false; });

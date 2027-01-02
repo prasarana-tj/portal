@@ -6,7 +6,7 @@
   const el = (tag, teks, kelas) => { const e = document.createElement(tag); if (teks) e.textContent = teks; if (kelas) e.className = kelas; return e; };
   const lihat = id => { for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id;
     // Footer bersama: nama halaman, dan tanggal data hanya di Voice of Halte.
-    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal" }[id] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
+    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal", absensi: "Rekap absensi" }[id] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
   const pesan = (judul, isi) => { for (const p of document.querySelectorAll("[data-pesan]")) { p.hidden = !judul; p.children[0].textContent = judul || ""; p.children[1].textContent = isi || ""; p.children[2]?.remove(); } };
 
   const tautan = v => { const u = v && typeof v === "object" ? v.Url : v; try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch { return null; } };
@@ -28,6 +28,7 @@
   // Dipakai selama daftar di SharePoint masih kosong atau belum bisa dibaca.
   const BAWAAN = [
     { izin: "halte", Title: "Voice of Halte", Keterangan: "Suara pelanggan tentang halte di media sosial", Tautan: location.origin + location.pathname + "?d=halte" },
+    { izin: "absensi", Title: "Rekap absensi", Keterangan: "Jam masuk, jam pulang, dan absen yang perlu dikoreksi", Tautan: location.origin + location.pathname + "?d=absensi" },
     { izin: "timesheet", Title: "Timesheet magang", Keterangan: "Laporan harian pemagang dan tinjauan pembimbing", Tautan: "https://prasarana-tj.github.io/timesheet-maganghub/" }
   ];
   let orang = null, status = null;
@@ -57,10 +58,10 @@
   // Alamat menentukan layar: ?d=halte membuka Voice of Halte, selain itu daftar dashboard.
   let giliran = 0;
   async function arahkan() {
-    const d = new URLSearchParams(location.search).get("d"), halte = d === "halte", kelola = d === "akses", c = PORTAL_CONFIG.sharepoint, ini = ++giliran;
+    const d = new URLSearchParams(location.search).get("d"), halte = d === "halte", kelola = d === "akses", absensi = d === "absensi", c = PORTAL_CONFIG.sharepoint, ini = ++giliran;
     pesan(); scrollTo(0, 0);
     if (status && !status.terdaftar) { $("#nav").hidden = true; document.body.classList.remove("di-halte"); lihat("publik"); return Akses.layarMinta(status, orang.email); }
-    lihat(halte ? "halte" : kelola ? "kelola" : "dalam");
+    lihat(halte ? "halte" : kelola ? "kelola" : absensi ? "absensi" : "dalam");
     for (const a of document.querySelectorAll("#nav a")) if ((new URL(a.href).searchParams.get("d") || "") === (d || "")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     // Kepala mengikuti halaman, seperti di Timesheet: judul halaman, lalu menunya sendiri.
     $("#judul").textContent = halte ? "Voice of Halte" : "Departemen Pengembangan Prasarana";
@@ -74,6 +75,7 @@
       try { await Akses.layarKelola(status); $("#kelola-isi").hidden = false; } catch (e) { if (ini === giliran) gagalData(e); } finally { t.hidden = true; }
       return;
     }
+    if (absensi) { if (status) try { await Absensi.buka(); } catch (e) { if (ini === giliran) gagalData(e); } return; }
     if (!halte) { $("#memuat").hidden = Boolean(status); $("#daftar").hidden = !status; if (status) gambar([]); }
     if (!halte && !(c && c.daftar)) return;
     if (halte && !PORTAL_CONFIG.skrip && !(c && c.halte)) return pesan("Login berhasil", "Data dashboard belum disambungkan.");
@@ -96,7 +98,7 @@
   function terimaStatus(s) {
     status = s; if (!s.terdaftar) sessionStorage.removeItem("portal-izin"); else sessionStorage.setItem("portal-izin", JSON.stringify({ milik: orang.email, s }));
     if (orang.jenis === "kode") { orang.nama = s.nama; orang.email = s.email; tandaiAkun(); }
-    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
+    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-absensi").hidden = !s.izin?.absensi; $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
   }
   const jumlahAjuan = n => { $("#nav-akses").textContent = "Akses portal" + (n ? ` (${n})` : ""); };
 
