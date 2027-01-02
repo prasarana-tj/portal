@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s);
   const COR = ["#D62126","#2F489C","#FDCB1C","#512C62","#D46425","#1BAC47","#914900","#DD3393","#45A49E","#9B1F21","#312F92","#7ABF7C","#7A357B","#F58929"];
   for (const w of COR) { const i = document.createElement("i"); i.style.background = w; $("#strip").append(i); }
-  const HALAMAN = { dalam: "Dashboard prasarana", halte: "Voice of Halte", kelola: "Akses portal", absensi: "Rekap absensi", gambar: "Standar gambar kerja", pekerjaan: "Pekerjaan prasarana", pintu: "Portal Prasarana" };
+  const HALAMAN = { dalam: "Dashboard prasarana", halte: "Voice of Halte", kelola: "Akses portal", absensi: "Rekap absensi", gambar: "Standar gambar kerja", pekerjaan: "Pekerjaan prasarana", datahalte: "Data halte", pintu: "Portal Prasarana" };
   let kini = "", jam = [];
   const tutup = () => { jam.forEach(clearTimeout); kini = ""; };
   function buka(nama) {
@@ -23,5 +23,5 @@
   const d = new URLSearchParams(location.search).get("d");
   // Menu ikut tampil sejak awal, supaya isi halaman tidak bergeser turun saat login selesai diperiksa.
   if (pernah && d !== "halte") { $("#nav").hidden = false; if (d) $("#nav a").removeAttribute("aria-current"); }
-  buka(pernah ? { halte: "halte", akses: "kelola" }[d] || (HALAMAN[d] ? d : "dalam") : "pintu");
+  buka(pernah ? { halte: "halte", akses: "kelola", "data-halte": "datahalte" }[d] || (HALAMAN[d] ? d : "dalam") : "pintu");
 })();

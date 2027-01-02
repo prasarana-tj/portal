@@ -264,6 +264,8 @@
         tempo: semua.filter(p => ["jalan", "pelihara"].includes(p.st[0]) && -p.st[2] <= 45).map(p => ({ nama: p.n, ket: p.st[1].split(",")[0], hari: -p.st[2], s: p.st[0] === "jalan" ? "jalan" : "beres" })),
         kpi: { bulan: k.isi, tahun: 2026, nilai: k.total[k.isi], bobot: k.bobot[k.isi], isi: BLN.map((label, i) => ({ label, judul: `${BULAN[i]} 2026`, n: i > k.isi || k.total[i] == null ? null : k.total[i] / k.bobot[i] * 100 })) }
       };
-    }
+    },
+    // Dipakai profil halte: nama pekerjaan dan keadaannya hari ini.
+    async ringkas() { await ambil(); const kini = hariIni(); return data.proyek.map(p => { const s = nilai(p, kini); return { n: p.n, st: STATUS[s[0]][0], ket: s[1] }; }); }
   };
 })();
