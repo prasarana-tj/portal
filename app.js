@@ -1,12 +1,10 @@
 (() => {
   const $ = s => document.querySelector(s);
-  const COR = ["#D62126","#2F489C","#FDCB1C","#512C62","#D46425","#1BAC47","#914900","#DD3393","#45A49E","#9B1F21","#312F92","#7ABF7C","#7A357B","#F58929"];
-  for (const w of COR) { const i = document.createElement("i"); i.style.background = w; $("#strip").append(i); }
 
   const el = (tag, teks, kelas) => { const e = document.createElement(tag); if (teks) e.textContent = teks; if (kelas) e.className = kelas; return e; };
-  const lihat = id => { for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id;
+  const lihat = (id, nama = id) => { if (id !== "muat") Muat.tutup(); if (id === "publik") $("#nav").hidden = true; for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id;
     // Footer bersama: nama halaman, dan tanggal data hanya di Voice of Halte.
-    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal" }[id] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
+    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal" }[nama] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
   const pesan = (judul, isi) => { for (const p of document.querySelectorAll("[data-pesan]")) { p.hidden = !judul; p.children[0].textContent = judul || ""; p.children[1].textContent = isi || ""; p.children[2]?.remove(); } };
 
   const tautan = v => { const u = v && typeof v === "object" ? v.Url : v; try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch { return null; } };
@@ -60,7 +58,8 @@
     const d = new URLSearchParams(location.search).get("d"), halte = d === "halte", kelola = d === "akses", c = PORTAL_CONFIG.sharepoint, ini = ++giliran;
     pesan(); scrollTo(0, 0);
     if (status && !status.terdaftar) { $("#nav").hidden = true; document.body.classList.remove("di-halte"); lihat("publik"); return Akses.layarMinta(status, orang.email); }
-    lihat(halte ? "halte" : kelola ? "kelola" : "dalam");
+    const layar = halte ? "halte" : kelola ? "kelola" : "dalam";
+    const tunggu = tahap => { Muat.buka(layar, tahap); lihat("muat", layar); };
     for (const a of document.querySelectorAll("#nav a")) if ((new URL(a.href).searchParams.get("d") || "") === (d || "")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     // Kepala mengikuti halaman, seperti di Timesheet: judul halaman, lalu menunya sendiri.
     $("#judul").textContent = halte ? "Voice of Halte" : "Departemen Pengembangan Prasarana";
@@ -69,20 +68,26 @@
     $("#halte-info").hidden = false;
     document.body.classList.remove("di-halte");
     if (kelola) {
-      if (!status) return;
-      const t = $("#kelola-memuat"); t.hidden = false; $("#kelola-isi").hidden = true;
-      try { await Akses.layarKelola(status); $("#kelola-isi").hidden = false; } catch (e) { if (ini === giliran) gagalData(e); } finally { t.hidden = true; }
+      if (!status) return tunggu(1);
+      // Daftar dari kunjungan sebelumnya di tab ini langsung tampil, lalu dicocokkan lagi dengan script.
+      if (Akses.adaDaftar()) lihat("kelola"); else tunggu(2);
+      try { await Akses.layarKelola(status); $("#kelola-isi").hidden = false; } catch (e) { if (ini === giliran) { $("#kelola-isi").hidden = true; gagalData(e); } }
+      if (ini === giliran) lihat("kelola");
       return;
     }
-    if (!halte) { $("#memuat").hidden = Boolean(status); $("#daftar").hidden = !status; if (status) gambar([]); }
-    if (!halte && !(c && c.daftar)) return;
-    if (halte && !PORTAL_CONFIG.skrip && !(c && c.halte)) return pesan("Login berhasil", "Data dashboard belum disambungkan.");
-    const tunggu = $(halte ? "#halte-memuat" : "#memuat"); tunggu.hidden = false;
+    if (!halte) {
+      if (!status) return tunggu(1);
+      lihat("dalam"); $("#daftar").hidden = false; gambar([]); if (!(c && c.daftar)) return;
+      try { const b = await Masuk.baris(c.daftar); if (ini === giliran) gambar(b); } catch (e) { if (ini === giliran) gagalData(e); }
+      return;
+    }
+    if (!PORTAL_CONFIG.skrip && !(c && c.halte)) { lihat("halte"); return pesan("Login berhasil", "Data dashboard belum disambungkan."); }
+    if (Halte.terbuka()) lihat("halte"); else tunggu(1);
     try {
-      if (halte) { await Halte.buka(PORTAL_CONFIG); if (ini === giliran) { $("#halte-info").hidden = true; document.body.classList.add("di-halte"); } }
-      else { const b = await Masuk.baris(c.daftar); if (ini === giliran) gambar(b); }
-    } catch (e) { if (ini === giliran) gagalData(e); }
-    finally { tunggu.hidden = true; }
+      // Data sudah datang: beri layar menunggu satu kesempatan tampil sebelum peta dan grafik digambar.
+      await Halte.buka(PORTAL_CONFIG, async () => { if (ini !== giliran) return; Muat.tahap(2); await new Promise(f => setTimeout(f, 60)); if (ini === giliran) lihat("halte"); });
+      if (ini === giliran) { $("#halte-info").hidden = true; document.body.classList.add("di-halte"); }
+    } catch (e) { if (ini === giliran) { lihat("halte"); gagalData(e); } }
   }
 
   function tandaiAkun() {
@@ -122,7 +127,7 @@
        if (JSON.stringify(status) !== awal && !document.body.classList.contains("di-halte") && !(new URLSearchParams(location.search).get("d") === "halte" && status.terdaftar)) await arahkan(); }
     catch (e) {
       if (e.message === "LOGIN" && orang.jenis === "kode") { Masuk.lupakanSesi(); location.replace(location.pathname); return; }
-      if (!status) { $("#memuat").hidden = $("#kelola-memuat").hidden = true; gagalData(e); }
+      if (!status) { const d = new URLSearchParams(location.search).get("d"); if (d !== "halte") { lihat(d === "akses" ? "kelola" : "dalam"); $("#daftar").hidden = true; gagalData(e); } }
     }
     await tampil;
   }

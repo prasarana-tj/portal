@@ -2,7 +2,12 @@
 // Semua izin diperiksa oleh script Google. Halaman ini hanya menampilkan hasilnya.
 (() => {
   const $ = s => document.querySelector(s);
-  const IZIN = [["halte", "Voice of Halte"], ["komentar", "Isi komentar pelanggan"], ["timesheet", "Timesheet (pembimbing)"]];
+  // Kunci izin, namanya, dan penjelasan singkat. Halaman Akses portal menggambar semua kolomnya dari daftar ini.
+  const IZIN = [
+    ["halte", "Voice of Halte", "Dashboard suara pelanggan tentang halte"],
+    ["komentar", "Isi komentar pelanggan", "Teks asli komentar di Voice of Halte"],
+    ["timesheet", "Timesheet (pembimbing)", "Meninjau laporan semua pemagang"]
+  ];
   const PESAN = {
     EMAIL: "Periksa lagi alamat emailnya.", EMAIL_KANTOR: "Pakai alamat email @transjakarta.co.id.",
     ISIAN: "Lengkapi nama, divisi, dan alasannya.", BATAS: "Terlalu banyak percobaan. Coba lagi satu jam lagi.",
@@ -107,14 +112,15 @@
   }
 
   // ---- Akses portal ----
+  // Satu tombol geser per izin. Di layar lebar menjadi kolom tabel, di ponsel menjadi daftar berketerangan.
   const centang = (izin, tamu, ubah) => {
     const w = el("div", null, { className: "izin" }), nilai = { ...izin };
-    const kotak = IZIN.map(([k, nama]) => {
-      const i = el("input", null, { type: "checkbox", checked: Boolean(izin[k]) });
-      i.addEventListener("change", async () => { nilai[k] = i.checked; if (k === "halte" && !i.checked) nilai.komentar = false; atur(); await ubah?.(nilai, w); });
-      w.append(el("label", [i, el("span", nama)])); return [k, i];
+    const kotak = IZIN.map(([k, nama, ket]) => {
+      const i = el("input", null, { type: "checkbox", checked: Boolean(izin[k]) }); for (const [a, v] of [["role", "switch"], ["aria-label", nama], ["aria-description", ket]]) i.setAttribute(a, v);
+      i.addEventListener("change", async () => { nilai[k] = i.checked; if (k === "halte" && !i.checked) nilai.komentar = false; atur(); await ubah?.({ ...nilai }, w); });
+      const l = el("label", [el("span", [el("b", nama), el("small", ket)]), i]); w.append(l); return [k, i, l];
     });
-    const atur = () => { for (const [k, i] of kotak) { i.checked = Boolean(nilai[k]); if (k === "komentar") i.disabled = tamu || !nilai.halte; } };
+    const atur = () => { for (const [k, i, l] of kotak) { i.checked = Boolean(nilai[k]); if (k === "komentar") { i.disabled = tamu || !nilai.halte; l.title = tamu ? "Tidak tersedia untuk tamu luar Transjakarta" : nilai.halte ? "" : "Nyalakan Voice of Halte dulu"; } } };
     atur(); w.nilai = nilai; w.pasang = v => { Object.assign(nilai, v); atur(); };
     return w;
   };
@@ -122,51 +128,89 @@
   const duaKali = (teks, yakin, kerja) => {
     const b = el("button", teks, { type: "button", className: "teks" }); let siap = 0;
     b.addEventListener("click", async () => {
-      if (!siap) { b.textContent = yakin; siap = setTimeout(() => { siap = 0; b.textContent = teks; }, 5000); return; }
-      clearTimeout(siap); siap = 0; b.disabled = true; try { await kerja(); } finally { b.disabled = false; b.textContent = teks; }
+      if (!siap) { b.textContent = yakin; b.classList.add("yakin"); siap = setTimeout(() => { siap = 0; b.textContent = teks; b.classList.remove("yakin"); }, 5000); return; }
+      clearTimeout(siap); siap = 0; b.disabled = true; try { await kerja(); } finally { b.disabled = false; b.textContent = teks; b.classList.remove("yakin"); }
     });
     return b;
   };
-  const kabar = (teks, gagal) => { const k = $("#kelola-kabar"); k.textContent = teks; k.classList.toggle("galat", Boolean(gagal)); };
+  // Kabar di bawah layar. Yang berhasil hilang sendiri, galat tetap tampil sampai ada kabar berikutnya.
+  let jamKabar = 0, urung = null;
+  const kabar = (teks, gagal, batalkan) => {
+    const k = $("#kelola-kabar"); k.firstElementChild.textContent = teks; k.classList.toggle("galat", Boolean(gagal)); k.classList.toggle("ada", Boolean(teks));
+    urung = batalkan || null; $("#kabar-urung").hidden = !urung; clearTimeout(jamKabar); if (teks && !gagal && teks !== "Menyimpan…") jamKabar = setTimeout(() => kabar(""), urung ? 9000 : 6000);
+  };
   // Izin selalu tersimpan di portal dulu. "tunda" berarti timesheet belum menerima daftar pembimbing yang baru.
   const tunda = t => { if (t) $("#tunda").hidden = t !== "tunda"; };
-  const coba = async (kerja, teks) => { kabar("Menyimpan…"); try { const r = await kerja(); tunda(r.timesheet); kabar(teks); return r; } catch (e) { console.error(e); kabar(kata(e), true); return null; } };
-  const siapa = (o, ket) => el("div", [el("h3", o.nama || o.email), el("p", [o.email, o.akun, o.divisi].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ")), ...ket]);
+  let ubahan = 0;
+  const coba = async (kerja, teks, batalkan) => { ubahan++; kabar("Menyimpan…"); try { const r = await kerja(); tunda(r.timesheet); kabar(teks, false, batalkan); return r; } catch (e) { console.error(e); kabar(kata(e), true); return null; } finally { ubahan++; } };
+  const inisial = n => { const k = n.split(/[^\p{L}]+/u).filter(Boolean); return ((k[0] || "?")[0] + (k.length > 1 ? k[k.length - 1][0] : "")).toUpperCase(); };
+  const unik = l => l.filter((x, i, a) => x && a.indexOf(x) === i);
+  const siapa = (o, ket) => el("div", [el("i", inisial(o.nama || o.email), { className: "bulat", ariaHidden: "true" }), el("div", [el("h3", o.nama || o.email), ...ket])], { className: "siapa" });
 
-  let siapKelola = false, berubah = () => {};
+  let siapKelola = false, berubah = () => {}, daftar = null;
   async function layarKelola(status) {
     if (!status.kelola) throw new Error("BUKAN_PENGELOLA");
     if (!siapKelola) {
       siapKelola = true;
-      const f = $("#tambah-form"), c = centang({ halte: true }, false); f.querySelector("[data-izin]").append(c);
-      formulir(f, async v => { await minta("tambah", { ...v, izin: c.nilai }); tutup(); await muat(); kabar(`${v.nama} sudah ditambahkan dan bisa langsung masuk ke portal.`); });
-      const buka = $("#tambah-buka"), lihat = ya => { $("#tambah").hidden = !ya; buka.setAttribute("aria-expanded", ya); };
-      const tutup = () => { f.reset(); f.querySelector(".galat").textContent = ""; c.pasang({ halte: true, komentar: false, timesheet: false }); lihat(false); buka.focus({ preventScroll: true }); };
-      buka.addEventListener("click", () => { if (!$("#tambah").hidden) return tutup(); lihat(true); f.elements.nama.focus(); });
-      $("#tambah-batal").addEventListener("click", tutup);
+      document.documentElement.style.setProperty("--banyak-izin", IZIN.length);
+      $("#orang-kop").append(el("span", "Orang"), ...IZIN.map(([, nama, ket]) => el("span", [el("b", nama), el("small", ket)])), el("span"));
+      const w = $("#tambah"), f = $("#tambah-form"), c = centang({ halte: true }, false), awal = { ...Object.fromEntries(IZIN.map(([k]) => [k, false])), halte: true }; f.querySelector("[data-izin]").append(c);
+      formulir(f, async v => { const baru = v.email.trim().toLowerCase(); await minta("tambah", { ...v, izin: c.nilai }); w.close(); $("#orang-cari").value = ""; await muat(); kabar(`${v.nama} sudah ditambahkan dan bisa langsung masuk ke portal.`); sorot(baru); });
+      $("#tambah-buka").addEventListener("click", () => { kabar(""); f.reset(); f.querySelector(".galat").textContent = ""; c.pasang(awal); w.showModal(); f.elements.nama.focus(); });
+      $("#tambah-batal").addEventListener("click", () => w.close());
+      $("#orang-cari").addEventListener("input", saring);
+      $("#kabar-urung").addEventListener("click", () => urung?.());
       $("#tunda-ulang").addEventListener("click", async e => { e.target.disabled = true; const r = await coba(() => minta("sinkron"), ""); if (r) kabar(r.timesheet === "ok" ? "Timesheet sudah menerima daftar terbaru." : "Timesheet masih belum bisa dihubungi. Coba lagi nanti.", r.timesheet !== "ok"); e.target.disabled = false; });
     }
     await muat();
   }
+  function saring() {
+    const q = $("#orang-cari").value.trim().toLowerCase(); let n = 0;
+    for (const b of $("#orang").querySelectorAll(".orang")) { b.hidden = !b.dataset.cari.includes(q); if (!b.hidden) n++; }
+    $("#orang .kosong")?.remove(); if (!n) $("#orang").append(el("p", `Tidak ada yang cocok dengan “${q}”.`, { className: "kosong" }));
+  }
+  function sorot(email) {
+    const b = [...$("#orang").children].find(x => x.dataset.email === email); if (!b) return;
+    b.scrollIntoView({ block: "center" }); b.classList.add("baru"); setTimeout(() => b.classList.remove("baru"), 2500);
+  }
   async function muat() {
-    const d = await minta("daftar");
-    tunda(d.timesheet || "ok");
-    $("#ajuan-judul").textContent = d.ajuan.length ? `Permintaan akses (${d.ajuan.length})` : "Permintaan akses";
-    $("#ajuan").replaceChildren(...(d.ajuan.length ? d.ajuan.map(a => {
+    const mulai = ubahan, d = await minta("daftar");
+    // Izin yang diubah selagi daftar ini diambil lebih baru daripada jawabannya.
+    if (daftar && mulai !== ubahan) return;
+    daftar = d; tunda(d.timesheet || "ok"); gambarAjuan(d.ajuan); gambarOrang(d.orang); berubah(d.ajuan.length);
+  }
+  function gambarAjuan(ajuan) {
+    $("#ajuan-judul").textContent = ajuan.length ? `Permintaan akses (${ajuan.length})` : "Permintaan akses";
+    $("#ajuan").className = ajuan.length ? "ajuan" : "";
+    $("#ajuan").replaceChildren(...(ajuan.length ? ajuan.map(a => {
       const c = centang({ halte: true }, a.tamu), setuju = el("button", "Setujui", { type: "button", className: "btn" });
       setuju.addEventListener("click", async () => { setuju.disabled = true; if (await coba(() => minta("setuju", { id: a.id, izin: c.nilai }), `${a.nama} sudah diberi akses.`)) await muat(); setuju.disabled = false; });
       const waktu = new Date(a.waktu).toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
-      return el("div", [siapa(a, [el("p", a.alasan, { className: "alasan" }), el("p", `${waktu}, ${a.tamu ? "tamu luar Transjakarta" : a.akun365 ? "akun Microsoft 365" : "lewat email, belum dibuktikan"}`)]), c,
-        el("div", [setuju, duaKali("Tolak", "Tekan lagi untuk menolak", async () => { if (await coba(() => minta("tolak", { id: a.id }), "Permintaan ditolak.")) await muat(); })], { className: "aksi" })], { className: "orang" });
-    }) : [el("p", "Belum ada permintaan.", { className: "kosong" })]));
-    $("#orang-judul").textContent = `Punya akses (${d.orang.length})`;
-    $("#orang").replaceChildren(...d.orang.map(o => {
-      let lama = { ...o.izin };
-      const c = centang(o.izin, o.tamu, async (nilai, w) => { const r = await coba(() => minta("atur", { id: o.id, izin: nilai }), `Izin ${o.nama || o.email} tersimpan.`); if (r) lama = r.izin; w.pasang(lama); });
-      return el("div", [siapa(o, [el("p", o.pengelola ? "Pengelola" : o.tamu ? "Tamu luar Transjakarta" : o.akun365 ? "Akun Microsoft 365" : "Kode email")]), c,
-        el("div", o.pengelola ? [] : [duaKali("Cabut akses", "Tekan lagi untuk mencabut", async () => { if (await coba(() => minta("cabut", { id: o.id }), `Akses ${o.nama || o.email} dicabut.`)) await muat(); })], { className: "aksi" })], { className: "orang" });
+      return el("article", [siapa(a, [el("p", unik([a.email, a.divisi]).join(" · ")), el("p", `${waktu}, ${a.tamu ? "tamu luar Transjakarta" : a.akun365 ? "akun Microsoft 365" : "lewat email, belum dibuktikan"}`)]),
+        el("blockquote", a.alasan), c,
+        el("div", [setuju, duaKali("Tolak", "Tekan lagi untuk menolak", async () => { if (await coba(() => minta("tolak", { id: a.id }), "Permintaan ditolak.")) await muat(); })], { className: "aksi" })], { className: "orang kartu" });
+    }) : [el("p", "Belum ada permintaan. Yang baru akan muncul di sini dan di menu.", { className: "mut" })]));
+  }
+  function gambarOrang(orang) {
+    $("#orang-judul").textContent = `Punya akses (${orang.length})`;
+    const terbuka = new Set([...$("#orang").querySelectorAll(".orang.buka")].map(b => b.dataset.id));
+    $("#orang").replaceChildren(...orang.map(o => {
+      let lama = { ...o.izin }; const nama = o.nama || o.email;
+      const ringkas = el("p", "", { className: "ringkas" }), tulis = () => { ringkas.textContent = IZIN.filter(([k]) => lama[k]).map(x => x[1]).join(", ") || "Belum ada izin"; }; tulis();
+      const simpan = async (nilai, urungkan) => {
+        const dulu = lama, r = await coba(() => minta("atur", { id: o.id, izin: nilai }), urungkan ? `Izin ${nama} dikembalikan.` : `Izin ${nama} tersimpan.`, urungkan ? null : () => simpan(dulu, true));
+        if (r) { lama = { ...r.izin }; o.izin = lama; tulis(); } c.pasang(lama);
+      };
+      const c = centang(o.izin, o.tamu, nilai => simpan(nilai));
+      const s = siapa(o, [el("p", unik([o.email, o.akun, o.divisi]).join(" · ")), el("p", o.tamu ? "Tamu luar Transjakarta" : o.akun365 ? "Masuk dengan Microsoft 365" : "Masuk dengan kode email"), ringkas]);
+      if (o.pengelola) s.querySelector("h3").append(el("em", "Pengelola"));
+      const b = el("div", [s, c, el("div", o.pengelola ? [] : [duaKali("Cabut akses", "Tekan lagi untuk mencabut", async () => { if (await coba(() => minta("cabut", { id: o.id }), `Akses ${nama} dicabut.`)) await muat(); })], { className: "aksi" })], { className: "orang" });
+      // Ponsel: baris ringkas, izinnya dibuka dengan menekan baris.
+      const lipat = el("button", "", { type: "button", className: "lihat" }); lipat.setAttribute("aria-label", "Atur izin " + nama);
+      const buka = ya => { b.classList.toggle("buka", ya); lipat.setAttribute("aria-expanded", ya); }; lipat.addEventListener("click", () => buka(!b.classList.contains("buka"))); s.append(lipat);
+      b.dataset.id = o.id; b.dataset.email = (o.email || "").toLowerCase(); b.dataset.cari = [o.nama, o.email, o.akun, o.divisi].join(" ").toLowerCase(); buka(terbuka.has(o.id)); return b;
     }));
-    berubah(d.ajuan.length);
+    saring();
   }
 
   // Timesheet memeriksa sendiri siapa yang boleh masuk. Portal hanya menitipkan nama akun, atau tiket sekali pakai.
@@ -180,5 +224,5 @@
     });
   }
 
-  window.Akses = { minta, buka, tunggu, siapkanPublik, layarMinta, layarKelola, tautanTimesheet, saatAjuanBerubah: f => { berubah = f; }, saya: () => minta("saya") };
+  window.Akses = { minta, buka, tunggu, siapkanPublik, layarMinta, layarKelola, adaDaftar: () => Boolean(daftar), tautanTimesheet, saatAjuanBerubah: f => { berubah = f; }, saya: () => minta("saya") };
 })();
