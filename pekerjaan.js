@@ -1,7 +1,7 @@
 // Pekerjaan prasarana: pemantauan proyek, KPI, dan anggaran.
 // Datanya dari script Google sesuai izin orangnya dan hanya ada di memori tab. Bagian rupiah tidak dikirim tanpa izin Anggaran.
 (() => {
-  const $ = s => document.querySelector(s), BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  const ASAL = document.currentScript?.src || location.href, $ = s => document.querySelector(s), BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
   const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
   const el = (tag, isi, kelas, sifat) => { const e = document.createElement(tag); if (isi != null) e.append(...[].concat(isi).filter(x => x != null && x !== "")); if (kelas) e.className = kelas; for (const k in sifat) k in e ? e[k] = sifat[k] : e.setAttribute(k, sifat[k]); return e; };
   const gaya = (e, o) => { for (const k in o) e.style.setProperty(k, o[k]); return e; };
@@ -56,7 +56,31 @@
   const saring = { s: "", g: "", d: "", q: "" };
 
   const buka64 = async t => JSON.parse(await new Response(new Blob([Uint8Array.from(atob(t), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
-  const ambil = () => janji ||= Akses.minta("pekerjaan").then(async h => (data = { ...await buka64(h.umum), perkembangan: h.perkembangan || {}, uang: h.anggaran ? await buka64(h.anggaran) : null })).catch(e => { janji = null; throw e; });
+  const ambil = () => janji ||= Akses.minta("pekerjaan").then(async h => (data = susunDaftar(await buka64(h.umum), h.anggaran ? await buka64(h.anggaran) : null, h))).catch(e => { janji = null; throw e; });
+
+  // Daftar dari RKA digabung dengan pekerjaan yang ditambahkan di portal. Yang diarsipkan dipisahkan dari semua hitungan.
+  const KOSONG = { tambahan: [], arsip: [], usulan: [], pic: [], orang: [], kelola: false };
+  function susunDaftar(umum, uang, h) {
+    const d = { ...KOSONG, ...h.daftar }, semua = umum.proyek.map(p => ({ ...p })), arsip = new Map(d.arsip.map(a => [a.id, a]));
+    for (const x of d.tambahan) {
+      const rc = x.m ? [x.m, x.e, "", 0] : undefined, p = x.k && semua.find(p => p.k === x.k), v = { id: x.id, tb: x, n: x.n, g: x.g, j: x.j };
+      if (p) Object.assign(p, v, p.kt || p.rc ? {} : { rc }); else semua.push({ k: "", d: x.d, t: x.t, rc, ...v });
+    }
+    for (const p of semua) p.ar = arsip.get(kunci(p));
+    return { ...umum, proyek: semua.filter(p => !p.ar), arsip: semua.filter(p => p.ar), daftar: d, mentah: { umum, uang }, waktu: h.waktu, perkembangan: h.perkembangan || {}, uang };
+  }
+
+  // Formulirnya baru dimuat saat dipakai, supaya halaman tetap ringan untuk yang hanya membaca.
+  let muatKelola = null;
+  const kabar = (teks, gagal) => { const k = $("#pekerjaan-kabar"); k.textContent = teks; k.className = (teks ? "ada" : "") + (gagal ? " galat" : ""); clearTimeout(kabar.jam); if (teks) kabar.jam = setTimeout(() => kabar(""), 5000); };
+  const konteks = () => { const b = p => ({ ...p, kunci: kunci(p) }); return { proyek: data.proyek.map(b), mentah: data.mentah, waktu: data.waktu, ...data.daftar, arsip: data.arsip.map(b), rp, tgl, selesai }; };
+  async function selesai(teks, k) { janji = null; try { await ambil(); if (k) { Object.assign(saring, { s: "", g: "", d: "", q: "" }); bukaLagi = k; } gambar(); kabar(teks); if (k) document.querySelector(".pk-kerja[open]")?.scrollIntoView({ block: "center" }); } catch (e) { console.error(e); kabar(teks + " Muat ulang halaman untuk melihatnya.", false); } }
+  async function kelola(kerja) {
+    muatKelola ||= new Promise((ok, gagal) => { const s = el("script", null, "", { src: "kelola-kerja.js" + (new URL(ASAL).search || "") }); s.onload = ok; s.onerror = () => { muatKelola = null; s.remove(); gagal(new Error("MUAT")); }; document.head.append(s); });
+    try { await muatKelola; kerja(KelolaKerja, konteks()); } catch (e) { console.error(e); kabar("Formulir belum bisa dibuka. Periksa koneksi, lalu coba lagi.", true); }
+  }
+  const tekan = (teks, kelas, kerja) => { const b = el("button", teks, kelas, { type: "button" }); b.addEventListener("click", () => kerja(b)); return b; };
+  const langsung = async (b, aksi, isi, teks) => { b.disabled = true; try { await Akses.minta(aksi, isi); await selesai(teks); } catch (e) { console.error(e); kabar("Belum tersimpan. Muat ulang halaman, lalu coba lagi.", true); b.disabled = false; } };
 
   // ---- garis waktu 2027
   const TAHUN = 2027, A = Date.UTC(TAHUN, 0, 1), L = Date.UTC(TAHUN + 1, 0, 1) - A;
@@ -82,16 +106,32 @@
     d.addEventListener("toggle", () => {
       if (!d.open || d.children[1]) return;
       const x = data.perkembangan[kunci(p)], baris = [["Target RKA 2027", p.t], ...window.Tugas?.ringkas(kunci(p)) || [], ["Kendala", x?.h], ["Progres", x?.n != null && des(x.n, 0) + "%"], ["Perkembangan", x?.w && `Diperbarui ${tgl(new Date(Date.parse(x.w) + 7 * 36e5).toISOString())} oleh ${x.oleh}`], ["Jadwal", p.rc && !p.rc[3] ? p.rc[2] : ""],
-        ["Departemen", p.d === "Proyek" ? "Manajemen Proyek" : "Pengembangan Prasarana"], ["Kode RKA", p.k ? "RKA27-" + p.k : "Tidak ada di RKA 2027"], ["Nilai RKA 2027", data.uang && p.k ? rp(data.uang.kerja.find(x => x.k === p.k)?.w || 0) : ""]].filter(x => x[1]);
+        ["Departemen", p.d === "Proyek" ? "Manajemen Proyek" : "Pengembangan Prasarana"], ["Kode RKA", p.k ? "RKA27-" + p.k + (p.xr ? " (tidak ada lagi di RKA terbaru)" : "") : p.tb ? "Belum ada di RKA 2027" : "Tidak ada di RKA 2027"], ["Ditambahkan", p.tb && `${tgl(wib(p.tb.w))} oleh ${p.tb.oleh}`], ["Nilai RKA 2027", data.uang && p.k && !p.xr ? rp(data.uang.kerja.find(x => x.k === p.k)?.w || 0) : ""]].filter(x => x[1]);
       if (k) d.append(perjalanan(k, kini));
       d.append(el("dl", baris.map(([a, b]) => el("div", [el("dt", a), el("dd", b)]))));
-      if (window.Tugas?.bolehPerbarui?.(kunci(p))) { const b = el("button", "Perbarui perkembangan", "btn", { type: "button" }); b.addEventListener("click", () => Tugas.perbarui(kunci(p))); d.append(el("div", b, "pk-ubah")); }
+      const h = data.daftar, aksi = [window.Tugas?.bolehPerbarui?.(kunci(p)) ? tekan("Perbarui perkembangan", "btn", () => Tugas.perbarui(kunci(p))) : "", h.kelola && p.tb ? tekan("Ubah", "teks", () => kelola((K, c) => K.pekerjaan(c, p.tb, "ubah"))) : "",
+        h.kelola ? tekan("Arsipkan", "teks", () => kelola((K, c) => K.arsip(c, { ...p, kunci: kunci(p) }))) : h.pic.includes(kunci(p)) ? tekan("Usulkan arsip", "teks", () => kelola((K, c) => K.arsip(c, { ...p, kunci: kunci(p) }, true))) : ""].filter(Boolean);
+      if (aksi.length) d.append(el("div", aksi, "pk-ubah"));
     });
     return d;
   }
 
   const pilihan = (nama, isi, kini, ubah) => { const s = el("select", isi.map(([v, t]) => el("option", t, "", { value: v })), "", { "aria-label": nama }); s.value = kini; s.addEventListener("change", () => ubah(s.value)); return el("label", [el("span", nama), s]); };
   const cari = (kata, nilaiAwal, ubah) => { const i = el("input", null, "", { type: "search", placeholder: kata, "aria-label": kata, value: nilaiAwal, autocomplete: "off" }); i.addEventListener("input", () => ubah(i.value)); return el("label", [el("span", "Cari"), i], "pk-cari"); };
+
+  // ---- usulan dan arsip
+  const ALASAN = { batal: "Dibatalkan", tunda: "Ditunda", gabung: "Digabung dengan pekerjaan lain", selesai: "Sudah selesai, tidak perlu dipantau", ganda: "Tercatat dua kali", rka: "Tidak ada lagi di RKA" }, wib = t => new Date(Date.parse(t) + 7 * 36e5).toISOString();
+  function usulan() {
+    const h = data.daftar, namaDari = k => [...data.proyek, ...data.arsip].find(p => kunci(p) === k)?.n || k, tunggu = h.usulan.filter(u => !u.x), l = h.kelola ? tunggu : h.usulan; if (!l.length) return "";
+    return kartu(el("h2", h.kelola ? `${l.length} usulan menunggu keputusan Anda` : "Usulan Anda"), el("ul", l.map(u => {
+      const judul = u.k ? `Arsipkan: ${namaDari(u.k)}` : `Tambah: ${u.n}`, ket = [u.k ? ALASAN[u.a] : `${u.g}${u.m ? `, ${bln(u.m)} sampai ${bln(u.e)}` : ""}`, u.c].filter(Boolean).join(". ");
+      return el("li", [el("div", [el("b", judul), el("small", ket), el("small", h.kelola ? `Diusulkan ${u.oleh}, ${tgl(wib(u.w))}` : u.x ? `Ditolak: ${u.x}` : `Dikirim ${tgl(wib(u.w))}, menunggu pengelola`)]), el("div", h.kelola ? [
+        u.k ? tekan("Setujui", "btn", b => langsung(b, "arsipKerja", { kerja: u.k, alasan: u.a, catatan: u.c, usulan: u.id }, "Pekerjaan diarsipkan.")) : tekan("Periksa dan setujui", "btn", () => kelola((K, c) => K.pekerjaan(c, u, "setuju"))), tekan("Tolak", "teks", () => kelola((K, c) => K.tolak(c, u, judul)))
+      ] : tekan(u.x ? "Tutup" : "Tarik usulan", "teks", b => langsung(b, "putusUsulan", { usulan: u.id }, u.x ? "Usulan ditutup." : "Usulan ditarik.")), "aksi")]);
+    }), "kartu pk-usul"));
+  }
+  const arsipan = () => data.arsip.length ? el("details", [el("summary", `Arsip (${data.arsip.length})`), el("ul", data.arsip.map(p => el("li", [el("div", [el("b", p.n), el("small", [ALASAN[p.ar.a], p.ar.c].filter(Boolean).join(". ")), el("small", `${p.g}. Diarsipkan ${tgl(wib(p.ar.w))} oleh ${p.ar.oleh}`)]),
+    data.daftar.kelola ? el("div", tekan("Kembalikan", "teks", b => langsung(b, "arsipKerja", { kerja: kunci(p) }, "Pekerjaan kembali ke daftar.")), "aksi") : ""])), "kartu pk-usul")], "pk-cara pk-arsip") : "";
 
   // ---- Proyek
   function proyek() {
@@ -131,18 +171,19 @@
     const lewat = el("div", null, "pk-lewat"), isiLewat = n => lewat.replaceChildren(el("ol", cek.slice(0, n).map(p => el("li", [el("b", p.n), el("em", p.st[2] > 0 ? lama(p.st[2]) : "Terhambat"), gaya(el("i", null, "k-cek"), { "--p": Math.max(1, p.st[2] / terlama * 100) + "%" }), el("small", p.st[1])])), "kartu"), cek.length > n ? (() => { const b = el("button", `Tampilkan semua (${cek.length})`, "teks", { type: "button" }); b.addEventListener("click", () => isiLewat(cek.length)); return b; })() : "");
     isiLewat(6);
     const catatan = el("details", [el("summary", "Dari mana datanya, dan apa bedanya dengan daftar lama"), el("ul", [
-      ...data.catatan.proyek, `${semua.filter(p => !p.k).length} kontrak lama tidak ada di RKA 2027, tetapi tetap ditampilkan karena masa pemeliharaannya tercatat.`
+      ...data.catatan.proyek, `${semua.filter(p => !p.k && !p.tb).length} kontrak lama tidak ada di RKA 2027, tetapi tetap ditampilkan karena masa pemeliharaannya tercatat.`
     ].map(t => el("li", t)))], "pk-cara");
     // Kepadatan: berapa pekerjaan yang pelaksanaannya jatuh di tiap bulan.
     const sela = (a, b, m) => a.slice(0, 7) <= m && m <= b.slice(0, 7), padat = BLN.map((_, i) => { const m = `${TAHUN}-${String(i + 1).padStart(2, "0")}`; return [semua.filter(p => p.kt && sela(p.kt.m, p.kt.s, m)).length, semua.filter(p => !p.kt && p.rc && !p.rc[3] && sela(p.rc[0], p.rc[1], m)).length]; });
     const jml = padat.map(([a, b]) => a + b), puncak = Math.max(...jml), tanpaJadwal = semua.filter(p => !p.kt && (!p.rc || p.rc[3])).length;
     const irama = kolom(jml, x => des(x, 0), jml.indexOf(puncak)); [...irama.children].forEach((l, i) => tip(l, `${BULAN[i]} ${TAHUN}\n${padat[i][0]} menurut kontrak, ${padat[i][1]} menurut jadwal RKA`));
-    return [
-      kartu(el("h2", cek.length ? `${cek.length} pekerjaan perlu dipastikan, ${jumlah("jalan")} sedang berjalan` : `${jumlah("jalan")} pekerjaan sedang berjalan`), el("div", [angka, el("div", [el("h3", "Satu kotak, satu pekerjaan"), peta])], "kartu pk-peta")),
+    const atas = data.daftar.kelola ? [tekan("Tambah pekerjaan", "btn", () => kelola((K, c) => K.pekerjaan(c))), tekan("Unggah RKA baru", "btn g", () => kelola((K, c) => K.rka(c)))] : data.daftar.pic.length ? [tekan("Usulkan pekerjaan", "btn g", () => kelola((K, c) => K.pekerjaan(c, {}, "usul")))] : [];
+    return [usulan(),
+      kartu(el("div", [el("h2", cek.length ? `${cek.length} pekerjaan perlu dipastikan, ${jumlah("jalan")} sedang berjalan` : `${jumlah("jalan")} pekerjaan sedang berjalan`), atas.length ? el("div", atas, "tombol") : ""], "pk-baris"), el("div", [angka, el("div", [el("h3", "Satu kotak, satu pekerjaan"), peta])], "kartu pk-peta")),
       segera.length ? kartu(el("h2", "Tenggat berikutnya"), el("div", Pola.trayek(segera.map(p => ({ nama: p.n, ket: p.st[1].split(",")[0], hari: -p.st[2], s: p.st[0] === "pelihara" ? "beres" : "jalan" }))), "kartu pk-isi")) : "",
       cek.length ? kartu(el("h2", "Paling lama menunggu kepastian"), lewat) : "",
       puncak ? kartu(el("h2", `Paling padat ${BULAN[jml.indexOf(puncak)]}: ${puncak} pekerjaan berjalan bersamaan`), el("div", [el("h3", "Jumlah pekerjaan per bulan menurut kontrak dan jadwal RKA"), irama], "kartu pk-isi"), tanpaJadwal ? el("p", `${tanpaJadwal} pekerjaan tidak ikut dihitung karena jadwal pelaksanaannya belum tercatat.`, "mut") : "") : "",
-      kartu(el("h2", "Semua pekerjaan di 2027"), atur, el("div", [hitung, kunciWarna([["b-jalan", "Pelaksanaan"], ["b-pelihara", "Pemeliharaan"], ["b-rencana", "Jadwal RKA"], ["b-bayar", "Rencana bayar"]])], "pk-baris"), wadah), catatan];
+      kartu(el("h2", "Semua pekerjaan di 2027"), atur, el("div", [hitung, kunciWarna([["b-jalan", "Pelaksanaan"], ["b-pelihara", "Pemeliharaan"], ["b-rencana", "Jadwal RKA"], ["b-bayar", "Rencana bayar"]])], "pk-baris"), wadah), arsipan(), catatan];
   }
 
   // ---- KPI
@@ -246,10 +287,10 @@
   $("#pekerjaan-isi").addEventListener("pointerleave", tutupTip); addEventListener("scroll", tutupTip, { passive: true });
 
   // Kunci untuk PIC dan tugas: kode RKA, atau namanya untuk kontrak lama yang tidak ada di RKA.
-  const kunci = p => p.k || "x-" + p.n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+  const kunci = p => p.id || p.k || "x-" + p.n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
 
   window.Pekerjaan = {
-    async daftar() { await ambil(); const kini = hariIni(); return data.proyek.map(p => ({ kunci: kunci(p), n: p.n, g: p.g, st: STATUS[nilai(p, kini)[0]][0] })); },
+    async daftar() { await ambil(); const kini = hariIni(); return [...data.proyek, ...data.arsip].map(p => ({ kunci: kunci(p), n: p.n, g: p.g, st: STATUS[nilai(p, kini)[0]][0], ...(p.ar ? { arsip: true } : {}) })); },
     // Dipanggil setelah PIC menyimpan perkembangan; baris kosong berarti catatannya dihapus.
     terima(k, baris) { if (!data) return; if (baris) data.perkembangan[k] = baris; else delete data.perkembangan[k]; if (tab === "proyek" && $("#pekerjaan-isi").firstChild) { bukaLagi = k; gambar(); } },
     siapkan() { ambil().catch(() => {}); },
