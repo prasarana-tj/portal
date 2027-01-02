@@ -112,8 +112,11 @@
   }
 
   // Pekerjaan dicocokkan dari nama halte yang disebut di judulnya. Nama yang lebih panjang menang: "Grogol Reformasi" bukan "Grogol".
+  // Depo, hub, kawasan, dan halte Non BRT sering memakai nama yang sama padahal bukan halte ini, jadi dilewati.
+  const LAIN = / (depo|hub|tod|non brt|limbah b3) /;
   function sebut(judul) {
-    const teks = ` ${rapi(judul)} `, nama = data.halte.flatMap(h => [h.n, ...h.lain].map(n => [rapi(n), h])).filter(([n]) => teks.includes(` ${n} `)).sort((a, b) => b[0].length - a[0].length), hasil = new Set(); let sisa = teks;
+    const teks = ` ${rapi(judul)} `.replace(" m h ", " mh "); if (LAIN.test(teks)) return new Set();
+    const nama = data.halte.flatMap(h => [h.n, ...h.lain].map(n => [rapi(n), h])).filter(([n]) => teks.includes(` ${n} `)).sort((a, b) => b[0].length - a[0].length), hasil = new Set(); let sisa = teks;
     for (const [n, h] of nama) if (sisa.includes(` ${n} `)) { hasil.add(h); sisa = sisa.split(` ${n} `).join(" | "); }
     return hasil;
   }
