@@ -1,7 +1,7 @@
 (() => {
   // Sesaat setelah versi baru tayang, browser bisa memakai halaman lama dari simpanannya bersama skrip baru.
   // Kalau nomornya berbeda, halaman diambil ulang satu kali. Samakan RILIS dengan ?v= di index.html.
-  const RILIS = "20270102t";
+  const RILIS = "20270102w";
   if (!(document.currentScript?.src || "").endsWith("?v=" + RILIS) && sessionStorage.getItem("portal-rilis") !== RILIS) {
     sessionStorage.setItem("portal-rilis", RILIS);
     location.reload();
@@ -12,7 +12,7 @@
   const el = (tag, teks, kelas) => { const e = document.createElement(tag); if (teks) e.textContent = teks; if (kelas) e.className = kelas; return e; };
   const lihat = (id, nama = id) => { if (id !== "muat") Muat.tutup(); if (id === "publik") $("#nav").hidden = true; for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id;
     // Footer bersama: nama halaman, dan tanggal data hanya di Voice of Halte.
-    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal", absensi: "Rekap absensi", gambar: "Standar gambar kerja", pekerjaan: "Pekerjaan prasarana", datahalte: "Data halte" }[nama] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
+    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal", absensi: "Rekap absensi", gambar: "Standar gambar kerja", pekerjaan: "Pekerjaan prasarana", tugas: "Tugas tim", datahalte: "Data halte" }[nama] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
   const pesan = (judul, isi) => { for (const p of document.querySelectorAll("[data-pesan]")) { p.hidden = !judul; p.children[0].textContent = judul || ""; p.children[1].textContent = isi || ""; p.children[2]?.remove(); } };
 
   const tautan = v => { const u = v && typeof v === "object" ? v.Url : v; try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch { return null; } };
@@ -38,6 +38,7 @@
     { izin: "halte", Title: "Voice of Halte", Keterangan: "Suara pelanggan tentang halte di media sosial", Tautan: location.origin + location.pathname + "?d=halte" },
     { ikon: "data-halte", Title: "Data halte", Keterangan: "Luas, fasilitas, dan kondisi tiap halte", Tautan: location.origin + location.pathname + "?d=data-halte" },
     { izin: "pekerjaan", Title: "Pekerjaan prasarana", Keterangan: "Jadwal proyek, capaian KPI, dan anggaran 2027", Tautan: location.origin + location.pathname + "?d=pekerjaan" },
+    { izin: "tugas", ikon: "tugas", Title: "Tugas tim", Keterangan: "PIC pekerjaan, tugas, tenggat, dan hambatan tim", Tautan: location.origin + location.pathname + "?d=tugas" },
     { ikon: "gambar", Title: "Standar gambar kerja", Keterangan: "Standar, templat AutoCAD, dan contoh gambar prasarana", Tautan: location.origin + location.pathname + "?d=gambar" },
     { izin: "absensi", Title: "Rekap absensi", Keterangan: "Ketepatan waktu, koreksi, cuti, lembur, dan absen yang perlu ditindak", Tautan: location.origin + location.pathname + "?d=absensi" },
     { izin: "timesheet", Title: "Timesheet magang", Keterangan: "Laporan harian pemagang dan tinjauan pembimbing", Tautan: "https://prasarana-tj.github.io/timesheet-maganghub/" }
@@ -87,10 +88,10 @@
   // Alamat menentukan layar: ?d=halte membuka Voice of Halte, selain itu daftar dashboard.
   let giliran = 0;
   async function arahkan() {
-    const d = new URLSearchParams(location.search).get("d"), halte = d === "halte", kelola = d === "akses", absensi = d === "absensi", pekerjaan = d === "pekerjaan", dh = d === "data-halte", gbr = d === "gambar", c = PORTAL_CONFIG.sharepoint, ini = ++giliran;
+    const d = new URLSearchParams(location.search).get("d"), halte = d === "halte", kelola = d === "akses", absensi = d === "absensi", pekerjaan = d === "pekerjaan", tugas = d === "tugas", dh = d === "data-halte", gbr = d === "gambar", c = PORTAL_CONFIG.sharepoint, ini = ++giliran;
     pesan(); scrollTo(0, 0); document.title = "Portal Prasarana";
     if (status && !status.terdaftar) { $("#nav").hidden = true; document.body.classList.remove("di-halte"); lihat("publik"); return Akses.layarMinta(status, orang.email); }
-    const layar = halte ? "halte" : kelola ? "kelola" : absensi ? "absensi" : pekerjaan ? "pekerjaan" : dh ? "datahalte" : gbr ? "gambar" : "dalam";
+    const layar = halte ? "halte" : kelola ? "kelola" : absensi ? "absensi" : pekerjaan ? "pekerjaan" : tugas ? "tugas" : dh ? "datahalte" : gbr ? "gambar" : "dalam";
     const tunggu = () => { Muat.buka(layar); lihat("muat", layar); };
     for (const a of document.querySelectorAll("#nav a")) if ((new URL(a.href).searchParams.get("d") || "") === (d || "")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     // Kepala mengikuti halaman, seperti di Timesheet: judul halaman, lalu menunya sendiri.
@@ -131,6 +132,13 @@
       if (ini === giliran) { lihat("datahalte"); sesudah?.(); }
       return;
     }
+    if (tugas) {
+      if (!status) return tunggu();
+      if (Tugas.adaData()) lihat("tugas"); else tunggu();
+      try { await Tugas.buka(); } catch (e) { if (ini === giliran) gagalData(e); }
+      if (ini === giliran) lihat("tugas");
+      return;
+    }
     if (!halte) {
       if (!status) return tunggu();
       lihat("dalam"); $("#daftar").hidden = false; gambar([]); if (!(c && c.daftar)) return;
@@ -159,7 +167,7 @@
     status = s; Masuk.tandai(Boolean(s.terdaftar && s.izin?.timesheet)); try { if (!s.terdaftar) localStorage.removeItem("portal-izin"); else localStorage.setItem("portal-izin", JSON.stringify({ milik: orang.tanda, s: { ...s, ajuan: 0 } })); } catch {}
     if (s.kelola) Akses.siapkanDaftar();
     if (orang.jenis === "kode") { orang.nama = s.nama; orang.email = s.email; tandaiAkun(); }
-    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-absensi").hidden = !s.izin?.absensi; if (s.izin?.absensi) Absensi.siapkan(); $("#nav-pekerjaan").hidden = !s.izin?.pekerjaan; if (s.izin?.pekerjaan) Pekerjaan.siapkan(); $("#nav-gambar").hidden = $("#nav-datahalte").hidden = !s.terdaftar; if (s.terdaftar) DataHalte.siapkan(s.izin); $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
+    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-absensi").hidden = !s.izin?.absensi; if (s.izin?.absensi) Absensi.siapkan(); $("#nav-pekerjaan").hidden = !s.izin?.pekerjaan; if (s.izin?.pekerjaan) Pekerjaan.siapkan(); $("#nav-tugas").hidden = !s.izin?.tugas; if (s.izin?.tugas && !Tugas.adaData()) Tugas.siapkan(n => { $("#nav-tugas").textContent = "Tugas" + (n ? ` (${n})` : ""); }); $("#nav-gambar").hidden = $("#nav-datahalte").hidden = !s.terdaftar; if (s.terdaftar) DataHalte.siapkan(s.izin); $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
   }
   const jumlahAjuan = n => { $("#perlu").hidden = !n; $("#perlu span").textContent = `${n} permintaan akses menunggu`; $("#nav-akses").textContent = "Akses portal" + (n ? ` (${n})` : ""); };
 
@@ -185,7 +193,7 @@
        if (inti() !== awal && !document.body.classList.contains("di-halte") && !(new URLSearchParams(location.search).get("d") === "halte" && status.terdaftar)) await arahkan(); }
     catch (e) {
       if (e.message === "LOGIN" && orang.jenis === "kode") { Masuk.lupakanSesi(); location.replace(location.pathname); return; }
-      if (!status) { const d = new URLSearchParams(location.search).get("d"); if (d !== "halte") { lihat(d === "akses" ? "kelola" : d === "data-halte" ? "datahalte" : d === "absensi" || d === "pekerjaan" || d === "gambar" ? d : "dalam"); $("#daftar").hidden = true; gagalData(e); } }
+      if (!status) { const d = new URLSearchParams(location.search).get("d"); if (d !== "halte") { lihat(d === "akses" ? "kelola" : d === "tugas" ? d : d === "data-halte" ? "datahalte" : d === "absensi" || d === "pekerjaan" || d === "gambar" ? d : "dalam"); $("#daftar").hidden = true; gagalData(e); } }
     }
     await tampil;
   }
