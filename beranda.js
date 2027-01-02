@@ -7,7 +7,7 @@ window.Beranda = (() => {
   // Tiap isi mengembalikan [angka utama, grafik, keterangan kecil].
   const ISI = {
     halte: [["halte", "", async () => { const { atas, sampai } = await Halte.cuplikan(PORTAL_CONFIG), h = atas[0];
-      return [angka(h.akun, `akun meminta Halte ${h.nama} diperbaiki, terbanyak`), batang(atas.map(x => ({ nama: x.nama, n: x.akun, teks: x.akun + " akun" }))), sampai && "Data sampai " + sampai]; }]],
+      return [angka(h.akun, `akun meminta Halte ${h.nama} diperbaiki`), batang(atas.map(x => ({ nama: x.nama, n: x.akun, teks: x.akun + " akun" }))), sampai && "Data sampai " + sampai]; }]],
     pekerjaan: [
       ["pekerjaan", "&bagian=proyek", async () => { const { bagian } = await kerja(), n = s => bagian.find(b => b.kunci === s).n, c = n("cek");
         return [c ? angka(c, `dari ${bagian.reduce((a, b) => a + b.n, 0)} pekerjaan perlu dipastikan karena tanggalnya sudah lewat`) : angka(n("jalan"), "pekerjaan sedang berjalan, tidak ada tanggal yang terlewat"), pita(bagian)]; }],
