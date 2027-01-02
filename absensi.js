@@ -164,7 +164,7 @@
 
   // ---- Profil satu orang: setahun, per bulan, dan jam setiap hari ----
   function profil(o, sendiri) {
-    const r = H.orang.find(x => x.nik === o.nik), siapa = sendiri ? "Anda" : o.nama, tim = H.ringkas, perlu = H.semua.filter(x => x.nik === o.nik && !x.dikoreksi && x.status.startsWith("tanpa") && x.tanggal >= (H.hk.slice(-30)[0] || "")).reverse(), isi = [];
+    const r = H.orang.find(x => x.nik === o.nik), siapa = sendiri ? "Anda" : o.nama, tim = sendiri && data.tim ? Hitung(data, data.orang.filter(x => !x.kepala), tahun, hariIni()).ringkas : H.ringkas, perlu = H.semua.filter(x => x.nik === o.nik && !x.dikoreksi && x.status.startsWith("tanpa") && x.tanggal >= (H.hk.slice(-30)[0] || "")).reverse(), isi = [];
     if (r) {
       const rata = data.tim ? `, ${r.pct_tepat >= tim.pct_tepat ? "di atas" : "di bawah"} rata-rata tim (${pct(tim.pct_tepat)})` : "";
       isi.push(el("p", `${siapa} tepat waktu dan lengkap di ${pct(r.pct_tepat)} hari kerja sejak ${tgl(r.mulai)} ${tahun}${rata}. ${r.telat ? `Telat ${r.telat} hari, rata-rata ${r.rata_telat} menit${r.telat_30 ? `, ${r.telat_30} di antaranya dalam 30 hari kerja terakhir` : ""}.` : "Tidak pernah telat."}${r.koreksi ? ` Mengajukan ${r.koreksi} koreksi, ${r.koreksi_lupa} karena lupa tap.` : ""}`));
