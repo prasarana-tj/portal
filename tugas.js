@@ -26,6 +26,8 @@
   const ambil = () => janji ||= Promise.all([Akses.minta("tugas"), Pekerjaan.daftar().catch(() => [])]).then(([d, k]) => { if (data && JSON.stringify([d.orang, d.pic, k]) !== JSON.stringify([data.orang, data.pic, kerja])) cepat = null; data = d; kerja = k; waktu = Date.now(); lencana(); return d; }).finally(() => { janji = null; });
   const nama = id => data.orang.find(o => o.id === id)?.nama || "Sudah tidak di tim";
   const namaKerja = k => k ? kerja.find(x => x.kunci === k)?.n || "Pekerjaan " + (/^\d/.test(k) ? "RKA27-" + k : k.slice(2).replace(/-/g, " ")) : "";
+  // Pekerjaan yang diarsipkan hilang dari pilihan dan hitungan, tetapi namanya tetap dikenali untuk tugas lama.
+  const hidup = () => kerja.filter(k => !k.arsip), diarsipkan = k => Boolean(kerja.find(x => x.kunci === k)?.arsip);
   const lewat = t => t.s !== "selesai" && t.t < hariIni(), aktif = t => t.s !== "selesai";
   const utama = t => data.kelola || t.u === data.saya || Boolean(t.k && data.pic[t.k] === data.saya), bolehStatus = t => utama(t) || t.p === data.saya;
   const bolehTunjuk = k => data.kelola || Boolean(k && data.pic[k] === data.saya);
@@ -123,7 +125,7 @@
   function formulir(t, awal = {}) {
     const d = $("#tugas-form"), a = t ? { judul: t.j, kerja: t.k, pic: t.p, tenggat: t.t, ulang: t.l || "" } : { ulang: "", judul: "", kerja: "", pic: data.saya, tenggat: geser(7), ...awal };
     const judul = el("input", null, "", { name: "judul", maxLength: 140, value: a.judul, autocomplete: "off", required: true }), batas = el("input", null, "", { name: "tenggat", type: "date", value: a.tenggat, min: t && t.t < hariIni() ? t.t : hariIni(), max: "2049-12-31", required: true });
-    const pk = pilih([opsi("", "Tugas umum, tidak terikat pekerjaan"), ...perKelompok(kerja).map(([g, l]) => el("optgroup", l.map(k => opsi(k.kunci, k.n)), "", { label: g }))], a.kerja, { name: "kerja" }), siapa = el("select", null, "", { name: "pic" }), ket = el("p", "", "mut ket");
+    const pk = pilih([opsi("", "Tugas umum, tidak terikat pekerjaan"), ...perKelompok(hidup()).map(([g, l]) => el("optgroup", l.map(k => opsi(k.kunci, k.n)), "", { label: g }))], a.kerja, { name: "kerja" }), siapa = el("select", null, "", { name: "pic" }), ket = el("p", "", "mut ket");
     if (a.kerja && !pk.value) { pk.append(opsi(a.kerja, namaKerja(a.kerja))); pk.value = a.kerja; }
     const isiOrang = () => { const kini = siapa.value || a.pic, bebas = bolehTunjuk(pk.value), l = data.orang.filter(o => bebas || o.id === data.saya || t && o.id === t.p); siapa.replaceChildren(...l.map(o => opsi(o.id, o.id === data.saya ? o.nama + " (saya)" : o.nama)));
       if (t && !l.some(o => o.id === t.p)) siapa.append(opsi(t.p, nama(t.p))); siapa.value = kini; if (!siapa.value) siapa.value = data.saya;
@@ -171,7 +173,7 @@
     j = j.replace(/[\s,;(]+$/, "").slice(0, 140);
     return { judul: j.charAt(0).toUpperCase() + j.slice(1), pic, tenggat: t, asing };
   }
-  const opsiKerja = () => [opsi("", "Tugas umum"), ...perKelompok(kerja).map(([g, l]) => el("optgroup", l.map(k => opsi(k.kunci, k.n)), "", { label: g }))];
+  const opsiKerja = () => [opsi("", "Tugas umum"), ...perKelompok(hidup()).map(([g, l]) => el("optgroup", l.map(k => opsi(k.kunci, k.n)), "", { label: g }))];
   let cepat = null;
   function buatCepat() {
     const i = el("input", null, "", { type: "text", maxLength: 300, autocomplete: "off", placeholder: "Tulis tugas baru, misalnya: Kirim undangan rapat Senin", "aria-label": "Tulis tugas baru" }), kirim = el("button", "Tambah", "btn", { type: "submit" }), kata2 = el("p", null, "ck-ket mut", { role: "status" });
@@ -254,7 +256,7 @@
   // ---- Tugas saya
   function saya() {
     const l = data.tugas.filter(t => t.p === data.saya).sort(urut), a = l.filter(aktif), batas = geser(7), dekat = tempo(a).slice(0, 5), urutan = [["Lewat tenggat", a.filter(lewat)], ["7 hari ke depan", a.filter(t => !lewat(t) && t.t <= batas)], ["Setelah itu", a.filter(t => t.t > batas)]].filter(x => x[1].length), selesai = l.filter(t => !aktif(t));
-    const picSaya = kerja.filter(k => data.pic[k.kunci] === data.saya);
+    const picSaya = hidup().filter(k => data.pic[k.kunci] === data.saya);
     const isi = urutan.length ? urutan.map(([j, x]) => el("div", [el("h3", `${j} (${x.length})`), daftar(x)], "tt-grup")) : [el("p", "Tugas untuk Anda akan muncul di sini. Tulis di kotak di atas untuk menambah tugas sendiri.", "kartu kosong")];
     return [
       kartu(el("h2", a.length ? `${a.length} tugas perlu Anda selesaikan` : "Tidak ada tugas yang menunggu Anda"), cepat ||= buatCepat(), el("div", [el("div", isi, "tt-kiri"), a.length ? el("aside", [el("h3", "Ringkasan"), el("div", [Pola.pita(bagian(a)), ...(dekat.length ? [el("h3", "Tenggat terdekat"), Pola.trayek(dekat)] : [])], "kartu tt-ring")]) : ""], a.length ? "tt-dua" : "")),
@@ -269,7 +271,7 @@
   const SARING = { aktif: ["Belum selesai", aktif], lewat: ["Lewat tenggat", lewat], hambat: ["Terhambat", t => t.s === "hambat"], minggu: ["7 hari ke depan", t => aktif(t) && !lewat(t) && t.t <= geser(7)], usai: ["Selesai 30 hari", t => Boolean(t.f) && hari(wib(t.f), hariIni()) <= 30], selesai: ["Sudah selesai", t => !aktif(t)], "": ["Semua", () => true] };
   function tim() {
     const a = data.tugas.filter(aktif), lw = jumlah(a, lewat), hb = jumlah(a, t => t.s === "hambat"), wadah = el("div"), hitung = el("p", null, "mut", { role: "status" }), atur = el("div", null, "pk-atur");
-    const orang = [...data.orang].map(o => ({ ...o, l: a.filter(t => t.p === o.id), k: jumlah(Object.values(data.pic), x => x === o.id) })).sort((x, y) => y.l.length - x.l.length || x.nama.localeCompare(y.nama));
+    const orang = [...data.orang].map(o => ({ ...o, l: a.filter(t => t.p === o.id), k: jumlah(Object.entries(data.pic), ([k, x]) => x === o.id && !diarsipkan(k)) })).sort((x, y) => y.l.length - x.l.length || x.nama.localeCompare(y.nama));
     const isi = () => { const q = saring.q.trim().toLowerCase(), l = data.tugas.filter(t => (!saring.p || t.p === saring.p) && SARING[saring.s][1](t) && (!q || (t.j + " " + namaKerja(t.k) + " " + nama(t.p)).toLowerCase().includes(q))).sort(urut); hitung.textContent = `${l.length} dari ${data.tugas.length} tugas`; const awal = semuaTugas || l.length <= 15 ? l : l.slice(0, 12); wadah.replaceChildren(daftar(awal, true, data.tugas.length ? "Tidak ada tugas yang cocok." : "Belum ada tugas. Mulai dengan Tambah tugas."), awal.length < l.length ? tombol(`Tampilkan semua (${l.length})`, "teks", () => { semuaTugas = true; isi(); }) : "");
       for (const b of document.querySelectorAll(".tt-beban button")) b.setAttribute("aria-pressed", String(b.dataset.p === saring.p)); for (const b of angka.children) b.setAttribute("aria-pressed", String(b.dataset.s === saring.s)); };
     const angka = el("div", null, "tt-angka"), pakai = (k, v) => { saring[k] = v; isi(); };
@@ -306,7 +308,7 @@
     return el("div", [el("span", [el("b", k.n), el("small", [v ? ketKerja(v) : k.st, n ? `, ${n} tugas belum selesai` : ""]), v?.h ? el("small", "Kendala: " + v.h, "hb") : "", v ? el("small", `Diperbarui ${tgl(wib(v.w))} oleh ${nama(v.o)}`) : "", v?.n != null ? meter(v.n, 100, `Progres ${v.n}%`) : "", kotak(data.tugas.filter(t => t.k === k.kunci))]), kanan, el("span", [bolehPerbarui(k.kunci) ? tombol("Perbarui", "teks", () => perbarui(k.kunci), { "aria-label": "Perbarui perkembangan " + k.n }) : "", tombol("Tambah tugas", "teks", () => formulir(null, { kerja: k.kunci, pic: bolehTunjuk(k.kunci) && p && data.orang.some(o => o.id === p) ? p : data.saya }), { "aria-label": "Tambah tugas untuk " + k.n })], "tt-tb")], "tt-pic");
   }
   function pic() {
-    const ada = jumlah(kerja, k => data.pic[k.kunci]), wadah = el("div", null, "pk-daftar"), atur = el("div", null, "pk-atur");
+    const kerja = hidup(), ada = jumlah(kerja, k => data.pic[k.kunci]), wadah = el("div", null, "pk-daftar"), atur = el("div", null, "pk-atur");
     if (!kerja.length) return [el("p", "Daftar pekerjaan belum bisa dimuat. Muat ulang halaman ini.", "kartu kosong")];
     const isi = () => { const q = sPic.q.trim().toLowerCase(), l = kerja.filter(k => (!sPic.g || k.g === sPic.g) && (!sPic.s || (sPic.s === "lama" ? data.pic[k.kunci] && data.kerja?.[k.kunci]?.s !== "selesai" && !(data.kerja?.[k.kunci] && hari(wib(data.kerja[k.kunci].w), hariIni()) <= 14) : sPic.s === "tanpa" ? !data.pic[k.kunci] : data.pic[k.kunci] === sPic.s)) && (!q || (k.n + " " + k.g).toLowerCase().includes(q))), saringAktif = Boolean(q || sPic.g || sPic.s);
       wadah.replaceChildren(...perKelompok(l).map(([g, x]) => { const kosong = x.filter(k => !data.pic[k.kunci]), d = el("details", el("summary", [el("h3", g), el("span", `${x.length} pekerjaan` + (kosong.length ? `, ${kosong.length} belum ada PIC` : "")), meter(x.length - kosong.length, x.length)]), "kartu pk-kel", { open: saringAktif || terbuka.has("g:" + g) });
@@ -334,7 +336,9 @@
     adaData: () => Boolean(data),
     // Data dari kunjungan sebelumnya di tab ini langsung tampil; diperbarui di belakang bila sudah lebih dari satu menit.
     async buka() {
-      if (!data) await ambil(); gambar();
+      if (!data) await ambil();
+      else { const k = await Pekerjaan.daftar().catch(() => kerja); if (JSON.stringify(k) !== JSON.stringify(kerja)) { kerja = k; cepat = null; } }
+      gambar();
       if (Date.now() - waktu > 6e4) { const lama = JSON.stringify([data.tugas, data.pic, data.orang, data.kerja]); ambil().then(d => { if (JSON.stringify([d.tugas, d.pic, d.orang, d.kerja]) !== lama && !$("#tugas-isi").closest("section").hidden && !$("#tugas-isi").contains(document.activeElement)) gambar(); }).catch(e => { console.error(e); kabar("Data terbaru belum bisa diambil. Yang tampil adalah data sebelumnya.", true); }); }
     },
     bolehPerbarui, perbarui,
