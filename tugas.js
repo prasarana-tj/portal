@@ -344,6 +344,8 @@
     bolehPerbarui, perbarui,
     // Untuk kartu di Beranda. Pengelola mendapat angka seluruh tim; tenggatnya selalu tenggat orang itu sendiri.
     async sorotan() { if (!data) await ambil(); const milik = data.tugas.filter(t => aktif(t) && t.p === data.saya), l = data.kelola ? data.tugas.filter(aktif) : milik; return { angka: l.length, teks: data.kelola ? "tugas tim belum selesai" : "tugas perlu Anda selesaikan", bagian: bagian(l), tempo: tempo(milik) }; },
+    // Dipanggil halaman Pekerjaan sesudah daftar atau PIC berubah di sana. Gagal di sini tidak menggagalkan perubahannya.
+    segarkan: () => data ? ambil().catch(() => {}) : null,
     // Untuk rincian di halaman Pekerjaan. Kosong bila orangnya tidak punya izin Tugas.
     ringkas(k) { if (!data) return []; const n = jumlah(data.tugas, t => t.k === k && aktif(t)); return [["PIC", data.pic[k] ? nama(data.pic[k]) : "Belum ditetapkan"], ["Tugas", n ? `${n} belum selesai` : "Belum ada"]]; }
   };

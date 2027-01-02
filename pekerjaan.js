@@ -46,8 +46,8 @@
     if (!r) return ["rencana", p.c || "Jadwal belum tercatat", -9e3];
     const bayar = r[3], rentang = r[0] === r[1] ? bln(r[0]) : `${BLN[+r[0].slice(5) - 1]}${r[0].slice(0, 4) === r[1].slice(0, 4) ? "" : " " + r[0].slice(0, 4)}–${bln(r[1])}`;
     if (bayar) return ["rencana", (p.c ? p.c + ". " : "") + `Rencana bayar ${rentang}`, -hari(kini, r[0] + "-01")];
-    if (akhirBulan(r[1]) < kini) return ["cek", `Jadwal RKA ${rentang} lewat, kontrak belum tercatat`, hari(akhirBulan(r[1]), kini)];
-    return [r[0] + "-01" <= kini ? "mulai" : "rencana", r[2] || `Jadwal RKA ${rentang}`, -hari(kini, r[0] + "-01")];
+    if (akhirBulan(r[1]) < kini) return ["cek", `${p.tb ? "Jadwal" : "Jadwal RKA"} ${rentang} lewat, kontrak belum tercatat`, hari(akhirBulan(r[1]), kini)];
+    return [r[0] + "-01" <= kini ? "mulai" : "rencana", r[2] || `${p.tb ? "Jadwal" : "Jadwal RKA"} ${rentang}`, -hari(kini, r[0] + "-01")];
   }
   const tanda = s => el("span", [el("i"), STATUS[s][0]], "pk-st s-" + s);
 
@@ -74,7 +74,7 @@
   let muatKelola = null;
   const kabar = (teks, gagal) => { const k = $("#pekerjaan-kabar"); k.textContent = teks; k.className = (teks ? "ada" : "") + (gagal ? " galat" : ""); clearTimeout(kabar.jam); if (teks) kabar.jam = setTimeout(() => kabar(""), 5000); };
   const konteks = () => { const b = p => ({ ...p, kunci: kunci(p) }); return { proyek: data.proyek.map(b), mentah: data.mentah, waktu: data.waktu, ...data.daftar, arsip: data.arsip.map(b), rp, tgl, selesai }; };
-  async function selesai(teks, k) { janji = null; try { await ambil(); if (k) { Object.assign(saring, { s: "", g: "", d: "", q: "" }); bukaLagi = k; } gambar(); kabar(teks); if (k) document.querySelector(".pk-kerja[open]")?.scrollIntoView({ block: "center" }); } catch (e) { console.error(e); kabar(teks + " Muat ulang halaman untuk melihatnya.", false); } }
+  async function selesai(teks, k) { janji = null; try { await Promise.all([ambil(), window.Tugas?.segarkan?.()]); if (k) { Object.assign(saring, { s: "", g: "", d: "", q: "" }); bukaLagi = k; } gambar(); kabar(teks); if (k) document.querySelector(".pk-kerja[open]")?.scrollIntoView({ block: "center" }); } catch (e) { console.error(e); kabar(teks + " Muat ulang halaman untuk melihatnya.", false); } }
   async function kelola(kerja) {
     muatKelola ||= new Promise((ok, gagal) => { const s = el("script", null, "", { src: "kelola-kerja.js" + (new URL(ASAL).search || "") }); s.onload = ok; s.onerror = () => { muatKelola = null; s.remove(); gagal(new Error("MUAT")); }; document.head.append(s); });
     try { await muatKelola; kerja(KelolaKerja, konteks()); } catch (e) { console.error(e); kabar("Formulir belum bisa dibuka. Periksa koneksi, lalu coba lagi.", true); }
@@ -89,7 +89,7 @@
     const w = el("div", null, "pk-gr"), k = p.kt, r = p.rc;
     const bar = (a, b, kelas, judul) => { const x = pos(a), y = pos(b); if (y - x > .1) w.append(gaya(el("i", null, kelas, { title: judul }), { left: x + "%", width: Math.max(y - x, 1) + "%" })); };
     if (k) { bar(k.m, k.s, "b-jalan", `Pelaksanaan ${tgl(k.m)}–${tgl(k.s)}`); if (k.b2) bar(k.b1 || k.s, k.b2, "b-pelihara", `Pemeliharaan sampai ${tgl(k.b2)}`); }
-    else if (r) bar(r[0] + "-01", akhirBulan(r[1]), r[3] ? "b-bayar" : "b-rencana", (r[3] ? "Rencana bayar " : "Jadwal RKA ") + bln(r[0]) + "–" + bln(r[1]));
+    else if (r) bar(r[0] + "-01", akhirBulan(r[1]), r[3] ? "b-bayar" : "b-rencana", (r[3] ? "Rencana bayar " : p.tb ? "Jadwal " : "Jadwal RKA ") + bln(r[0]) + "–" + bln(r[1]));
     if (kini >= TAHUN + "-01-01" && kini < TAHUN + 1 + "") w.append(gaya(el("b", null, "kini"), { left: pos(kini) + "%" }));
     return w;
   }
