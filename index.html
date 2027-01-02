@@ -10,18 +10,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=20270102i">
-<link rel="stylesheet" href="voh.css?v=20270102i">
-<link rel="stylesheet" href="voh-portal.css?v=20270102i">
-<link rel="stylesheet" href="pekerjaan.css?v=20270102i">
+<link rel="stylesheet" href="gaya.css?v=20270102link">
+<link rel="stylesheet" href="voh.css?v=20270102link">
+<link rel="stylesheet" href="voh-portal.css?v=20270102link">
+<link rel="stylesheet" href="pekerjaan.css?v=20270102link">
+<link rel="stylesheet" href="link.css?v=20270102link">
 <!-- defer: semua diunduh bersamaan, lalu dijalankan berurutan setelah halaman terbaca -->
 <script defer src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
-<script defer src="config.js?v=20270102i"></script>
-<script defer src="auth-m365.js?v=20270102i"></script>
-<script defer src="halte.js?v=20270102i"></script>
-<script defer src="akses.js?v=20270102i"></script>
-<script defer src="pekerjaan.js?v=20270102i"></script>
-<script defer src="app.js?v=20270102i"></script>
+<script defer src="config.js?v=20270102link"></script>
+<script defer src="auth-m365.js?v=20270102link"></script>
+<script defer src="halte.js?v=20270102link"></script>
+<script defer src="akses.js?v=20270102link"></script>
+<script defer src="pekerjaan.js?v=20270102link"></script>
+<script defer src="link.js?v=20270102link"></script>
+<script defer src="app.js?v=20270102link"></script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -29,7 +31,7 @@
     <div class="merek"><b id="judul">Departemen Pengembangan Prasarana</b><span class="sub"><a id="ke-beranda" href="./" hidden><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Beranda</a><span id="subjudul">Portal terintegrasi</span></span></div>
     <div class="hd"><details class="akun" id="akun" hidden><summary aria-label="Akun"><i id="inisial" aria-hidden="true"></i><span id="nama"></span><svg class="bi panah-akun" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.500 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="kotak"><b id="nama-lengkap"></b><span id="email"></span><button class="butir" id="salin" type="button"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 5.500V3a1 1 0 0 1 1-1H13a1 1 0 0 1 1 1v6.500a1 1 0 0 1-1 1h-2.500M3 5.500h6.500a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6.500a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linejoin="round"/></svg><span role="status">Salin alamat login</span></button><button class="butir" id="keluar" type="button"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z"/><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg><span>Keluar</span></button></div></details><img class="logo" src="logo-tj.png" alt="Transjakarta" width="184" height="128"></div>
   </div>
-</div><nav class="rute" id="nav" aria-label="Menu" hidden><a href="./" aria-current="page">Beranda</a><a href="./?d=halte" id="nav-halte" hidden>Voice of Halte</a><a href="./?d=pekerjaan" id="nav-pekerjaan" hidden>Pekerjaan</a><a href="./?d=gambar" id="nav-gambar" hidden>Standar gambar</a><a href="./?d=akses" id="nav-akses" hidden>Akses portal</a></nav></header>
+</div><nav class="rute" id="nav" aria-label="Menu" hidden><a href="./" aria-current="page">Beranda</a><a href="./?d=halte" id="nav-halte" hidden>Voice of Halte</a><a href="./?d=pekerjaan" id="nav-pekerjaan" hidden>Pekerjaan</a><a href="./?d=gambar" id="nav-gambar" hidden>Standar gambar</a><a href="./?d=link" id="nav-link" hidden>Link pendek</a><a href="./?d=akses" id="nav-akses" hidden>Akses portal</a></nav></header>
 <div class="strip" id="strip" aria-hidden="true"></div>
 <main>
   <section data-layar="muat" id="muat" class="muat">
@@ -40,6 +42,7 @@
     <div data-rangka="dalam" class="in badan rk" aria-hidden="true" hidden><div class="kartu"><div class="baris"><div><i style="--w:190px;--t:22px"></i><i style="--w:min(360px,90%)"></i></div></div><div class="baris"><div><i style="--w:190px;--t:22px"></i><i style="--w:min(360px,90%)"></i></div></div></div></div>
     <div data-rangka="gambar" class="in badan rk" aria-hidden="true" hidden><i style="--t:clamp(240px,34vw,380px)"></i><i style="--w:160px;--t:24px"></i><i style="--t:150px"></i></div>
     <div data-rangka="kelola" class="in badan rk" aria-hidden="true" hidden><i style="--w:210px;--t:26px"></i><div class="kartu"><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div></div></div>
+    <div data-rangka="link" class="in badan rk" aria-hidden="true" hidden><i style="--t:270px"></i><i style="--w:160px;--t:24px"></i><i style="--t:190px"></i></div>
     <div data-rangka="pekerjaan" class="in badan rk" aria-hidden="true" hidden><i style="--w:min(520px,90%);--t:28px"></i><div class="rk-pk"><i style="--t:112px"></i><i style="--t:112px"></i><i style="--t:112px"></i><i style="--t:112px"></i><i style="--t:112px"></i></div><i style="--t:300px"></i></div>
     <div data-rangka="halte" class="rk" aria-hidden="true" hidden>
       <div class="in rk-a"><i style="--w:min(420px,80%);--t:28px"></i><i style="--t:72px"></i><i style="--w:55%"></i></div>
@@ -122,6 +125,26 @@
       <div class="rak"><a class="berkas" href="https://transportasijakarta.sharepoint.com/sites/PengembanganPrasarana/Dokumen%20Berbagi/08_STANDAR%20PENGGAMBARAN/3%20Templat%20AutoCAD" target="_blank" rel="noopener noreferrer"><span class="meja"><svg class="lbr " viewBox="0 0 420 297" aria-hidden="true"><path class="krt" d="M0 0h420v297H0z"/><path class="g3" d="M20 8h392v281H20z"/><path class="g2" d="M352 8v281"/><path class="g1" d="M352 78h60M352 104h60M352 130h60M352 168h60M352 206h60M352 238h60M352 262h60M382 238v51"/><path class="lg" d="M360 18h36M360 26h28M360 34h40M360 88h30M360 114h38M360 142h44M360 150h30M360 180h40M360 188h26M360 218h32M360 250h14M390 250h14M360 276h14M390 276h14"/><path class="as" d="M103 8v281M186 8v281M269 8v281M20 101h332M20 195h332"/></svg></span><span class="ket"><b>Templat AutoCAD <span class="panah" aria-hidden="true">↗</span></b><span>Lembar berkop, pena cetak, arsir, dan jenis garis</span><small>Folder</small></span></a><a class="berkas" href="https://transportasijakarta.sharepoint.com/sites/PengembanganPrasarana/Dokumen%20Berbagi/08_STANDAR%20PENGGAMBARAN/4%20Contoh" target="_blank" rel="noopener noreferrer"><span class="meja"><svg class="lbr " viewBox="0 0 420 297" aria-hidden="true"><path class="krt" d="M0 0h420v297H0z"/><path class="g3" d="M20 8h392v281H20z"/><path class="g2" d="M352 8v281"/><path class="g1" d="M352 78h60M352 104h60M352 130h60M352 168h60M352 206h60M352 238h60M352 262h60M382 238v51"/><path class="lg" d="M360 18h36M360 26h28M360 34h40M360 88h30M360 114h38M360 142h44M360 150h30M360 180h40M360 188h26M360 218h32M360 250h14M390 250h14M360 276h14M390 276h14"/><g transform="translate(0 30)"><path class="ars" d="M70 176h190v10H70z"/><path class="g3" d="M70 176h190v10H70z"/><path class="g3" d="M82 186v20M165 186v20M248 186v20"/><path class="g3" d="M56 92 268 78v7L56 99z"/><path class="g2" d="M92 97v79M160 92v84M228 88v88M70 110h6v66M70 176v-66"/><path class="g1" d="M100 128h52v32h-52zM168 128h52v32h-52zM126 128v32M194 128v32M92 120h136"/><path class="g4" d="M34 206h304"/><path class="g1" d="M40 212l6-6M70 212l6-6M100 212l6-6M130 212l6-6M160 212l6-6M190 212l6-6M220 212l6-6M250 212l6-6M280 212l6-6M310 212l6-6"/><path class="g2" d="M276 200v-64a5 5 0 0 1 5-5h42a5 5 0 0 1 5 5v64z"/><path class="g1" d="M282 140h40v26h-40zM276 174h52"/><circle class="g2" cx="287" cy="200" r="6"/><circle class="g2" cx="317" cy="200" r="6"/><g transform="translate(114 176) scale(1)"><circle class="sosok" cx="0" cy="-25" r="3.200"/><path class="sosok" d="M-4 0v-16a4 4 0 0 1 8 0V0z"/></g><g transform="translate(184 176) scale(1)"><circle class="sosok" cx="0" cy="-25" r="3.200"/><path class="sosok" d="M-4 0v-16a4 4 0 0 1 8 0V0z"/></g></g></svg></span><span class="ket"><b>Contoh gambar kerja <span class="panah" aria-hidden="true">↗</span></b><span>DED Halte Kebon Sirih sebagai pembanding mutu</span><small>Folder, PDF dan DXF</small></span></a><a class="berkas" href="https://transportasijakarta.sharepoint.com/sites/PengembanganPrasarana/Dokumen%20Berbagi/08_STANDAR%20PENGGAMBARAN/0%20Baca%20Dulu%20-%20Panduan%20Pemasangan.pdf?web=1" target="_blank" rel="noopener noreferrer"><span class="meja"><svg class="lbr" viewBox="0 0 420 297" aria-hidden="true"><path class="krt" d="M112 14h196v270H112z"/><path class="g2" d="M112 14h196v270H112z"/><path class="lg t" d="M134 46h96"/><path class="lg" d="M134 62h140"/><circle class="isi" cx="142" cy="100" r="8"/><path class="lg" d="M162 95h120M162 107h84"/><circle class="isi" cx="142" cy="142" r="8"/><path class="lg" d="M162 137h120M162 149h84"/><circle class="isi" cx="142" cy="184" r="8"/><path class="lg" d="M162 179h120M162 191h84"/><circle class="isi" cx="142" cy="226" r="8"/><path class="lg" d="M162 221h120M162 233h84"/></svg></span><span class="ket"><b>Panduan pemasangan <span class="panah" aria-hidden="true">↗</span></b><span>Cara memasang templat dan skill Claude</span><small>PDF, 3 halaman</small></span></a><a class="berkas" href="https://transportasijakarta.sharepoint.com/sites/PengembanganPrasarana/Dokumen%20Berbagi/08_STANDAR%20PENGGAMBARAN/1%20Skill%20Claude" target="_blank" rel="noopener noreferrer"><span class="meja"><svg class="lbr" viewBox="0 0 420 297" aria-hidden="true"><g transform="translate(70 44)"><path class="krt" d="M0 0h130v92H0z"/><path class="g2" d="M0 0h130v92H0z"/><path class="isi" d="M14 14h22v22H14z"/><path class="lg" d="M14 54h96M14 68h66"/></g><g transform="translate(220 44)"><path class="krt" d="M0 0h130v92H0z"/><path class="g2" d="M0 0h130v92H0z"/><path class="isi" d="M14 14h22v22H14z"/><path class="lg" d="M14 54h96M14 68h66"/></g><g transform="translate(70 156)"><path class="krt" d="M0 0h130v92H0z"/><path class="g2" d="M0 0h130v92H0z"/><path class="isi" d="M14 14h22v22H14z"/><path class="lg" d="M14 54h96M14 68h66"/></g><g transform="translate(220 156)"><path class="krt" d="M0 0h130v92H0z"/><path class="g2" d="M0 0h130v92H0z"/><path class="isi" d="M14 14h22v22H14z"/><path class="lg" d="M14 54h96M14 68h66"/></g></svg></span><span class="ket"><b>Skill Claude <span class="panah" aria-hidden="true">↗</span></b><span>Membantu menyusun gambar kerja, RKS, dan BQ</span><small>Folder, 4 skill</small></span></a></div>
     </div>
   </section>
+  <section data-layar="link" hidden>
+    <div class="hero"><div class="in"><h1>Link pendek</h1><p class="lead">Satu bentuk link dan kode QR untuk seluruh tim.</p></div></div>
+    <div class="in badan">
+      <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
+      <div id="link-isi" class="lk-in" hidden>
+        <form class="form kartu" id="link-form" novalidate>
+          <label for="link-url">Link panjang</label><div class="lk-tempel"><input id="link-url" name="url" type="url" maxlength="2000" autocomplete="off" spellcheck="false" placeholder="Salin dari Share di SharePoint atau OneDrive"><button class="btn g" type="button" id="link-tempel">Tempel</button></div>
+          <p class="mut" id="link-periksa" role="status"></p>
+          <div class="lk-catat" id="link-aman" hidden><p>SharePoint meminta login untuk berkas ini. Hanya orang yang Anda beri akses yang bisa membukanya.</p></div>
+          <div class="lk-catat" id="link-terbuka" hidden><p><b>Berkas ini mungkin bisa dibuka siapa pun yang punya linknya.</b></p><p id="link-acak">Supaya tidak bisa ditebak, portal menambahkan huruf acak di belakang nama, dan linknya berakhir pada tanggal di bawah.</p><label><input type="checkbox" name="umum">Isinya memang untuk umum</label></div>
+          <div class="lk-dua"><label>Nama link (boleh kosong)<span class="lk-awal"><span id="link-awal"></span><input name="nama" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ded-halte-contoh"></span></label><label>Keterangan (boleh kosong)<input name="judul" maxlength="100" autocomplete="off"></label><label><span id="link-sampai">Berlaku sampai (boleh kosong)</span><input name="berakhir" type="date"></label></div>
+          <p class="galat" role="alert"></p><button class="btn" type="submit">Buat link pendek</button>
+        </form>
+        <div class="kartu lk-hasil" id="link-hasil" role="status" hidden></div>
+        <div><div class="judul"><h2 id="link-judul">Link saya</h2><label class="cari" id="link-alat" hidden><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.500" fill="none" stroke="currentColor" stroke-width="1.600"/><path d="m10.500 10.500 3.500 3.500" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/></svg><input id="link-cari" type="search" placeholder="Cari nama atau keterangan" aria-label="Cari link" autocomplete="off"></label></div>
+          <ul class="kartu lk-daftar" id="link-daftar"></ul></div>
+        <div class="kartu lk-cara"><h2>Langsung dari SharePoint dan OneDrive</h2><ol><li>Seret tombol ini ke bilah bookmark browser. Cukup sekali.</li><li>Di SharePoint atau OneDrive, klik kanan berkasnya, pilih Share, lalu Copy link.</li><li>Tekan bookmark itu. Portal terbuka dengan linknya sudah terisi.</li></ol><p><a class="btn g" id="link-bookmark" href="./?d=link">Pendekkan link</a></p></div>
+      </div>
+    </div>
+  </section>
   <section data-layar="kelola" hidden>
     <div class="hero"><div class="in dua-sisi"><div><h1>Akses portal</h1><p class="lead">Atur siapa yang boleh membuka dashboard. Data pemagang diatur di <a id="ke-timesheet" href="https://prasarana-tj.github.io/timesheet-maganghub/" target="_blank" rel="noopener noreferrer">timesheet</a>.</p></div>
       <button class="btn putih" id="tambah-buka" type="button" aria-haspopup="dialog"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500v11M2.500 8h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tambah orang</button></div></div>
@@ -153,7 +176,8 @@
     <div id="halte-isi"></div>
   </section>
 </main>
+<p id="link-kabar" role="status"></p><dialog class="tambah" id="link-ubah" aria-label="Ubah link"></dialog>
 <footer class="kaki-situs"><div class="in"><b id="kaki-nama">Portal Prasarana</b><span class="ver">Versi 1.7 · 2 Januari 2027</span><span id="kaki-data" hidden></span><span class="dep">Departemen Pengembangan Prasarana, Transjakarta</span></div></footer>
-<script src="muat.js?v=20270102i"></script>
+<script src="muat.js?v=20270102link"></script>
 </body>
 </html>
