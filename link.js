@@ -204,7 +204,7 @@
       f.append(kepala("Ubah link", d), el("p", ["Link pendeknya tetap ", el("b", tampak(x.nama)), ", jadi kode QR yang sudah dicetak masih bisa dipakai."], "mut"),
         isian("Link panjang yang dituju", "url", x.url, { type: "url", maxlength: 2000, spellcheck: "false" }),
         el("div", [isian("Catatan", "judul", x.judul, { maxlength: 100 }), isian("Kelompok", "kelompok", x.kelompok, { maxlength: 40, list: "link-kelompok-pilihan" })], "isian"), tambahan(x), g,
-        el("div", [s, tombol(x.mati ? "Nyalakan lagi" : "Matikan sementara", () => kirimUbah({ mati: !x.mati }), "btn g"), tombol("Buat link serupa", () => { d.close(); serupa(x); }, "btn g"), yakin("Hapus link", "Tekan lagi untuk menghapus", async () => { try { await minta("hapus", { nama: x.nama }); data.link = data.link.filter(y => y.nama !== x.nama); daftar(); if ($("#link-hasil").dataset.link === x.nama) hasil(null); d.close(); kabar("Link dihapus"); } catch (e) { g.textContent = kata(e); } })], "tombol"));
+        el("div", [s, tombol(x.mati ? "Nyalakan lagi" : "Matikan sementara", () => kirimUbah({ mati: !x.mati }), "btn g"), tombol("Buat link serupa", () => { d.close(); serupa(x); }, "btn g"), yakin("Hapus link", "Yakin hapus?", async () => { try { await minta("hapus", { nama: x.nama }); data.link = data.link.filter(y => y.nama !== x.nama); daftar(); if ($("#link-hasil").dataset.link === x.nama) hasil(null); d.close(); kabar("Link dihapus"); } catch (e) { g.textContent = kata(e); } })], "tombol"));
       f.addEventListener("submit", e => { e.preventDefault(); const v = Object.fromEntries(new FormData(f)); kirimUbah({ judul: v.judul, kelompok: v.kelompok, ...bacaTambahan(v, x), ...v.url.trim() !== x.url ? { url: v.url } : {} }); });
       return f;
     });

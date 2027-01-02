@@ -10,30 +10,30 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=20270102y">
-<link rel="stylesheet" href="voh.css?v=20270102y">
-<link rel="stylesheet" href="voh-portal.css?v=20270102y">
-<link rel="stylesheet" href="absensi.css?v=20270102y">
-<link rel="stylesheet" href="pola.css?v=20270102y">
-<link rel="stylesheet" href="pekerjaan.css?v=20270102y">
-<link rel="stylesheet" href="link.css?v=20270102y">
-<link rel="stylesheet" href="tugas.css?v=20270102y">
-<link rel="stylesheet" href="datahalte.css?v=20270102y">
+<link rel="stylesheet" href="gaya.css?v=20270102z">
+<link rel="stylesheet" href="voh.css?v=20270102z">
+<link rel="stylesheet" href="voh-portal.css?v=20270102z">
+<link rel="stylesheet" href="absensi.css?v=20270102z">
+<link rel="stylesheet" href="pola.css?v=20270102z">
+<link rel="stylesheet" href="pekerjaan.css?v=20270102z">
+<link rel="stylesheet" href="link.css?v=20270102z">
+<link rel="stylesheet" href="tugas.css?v=20270102z">
+<link rel="stylesheet" href="datahalte.css?v=20270102z">
 <!-- defer: semua diunduh bersamaan, lalu dijalankan berurutan setelah halaman terbaca -->
 <script defer src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
-<script defer src="config.js?v=20270102y"></script>
-<script defer src="auth-m365.js?v=20270102y"></script>
-<script defer src="halte.js?v=20270102y"></script>
-<script defer src="akses.js?v=20270102y"></script>
-<script defer src="pola.js?v=20270102y"></script>
-<script defer src="pekerjaan.js?v=20270102y"></script>
-<script defer src="tugas.js?v=20270102y"></script>
-<script defer src="datahalte.js?v=20270102y"></script>
-<script defer src="absensi-hitung.js?v=20270102y"></script>
-<script defer src="absensi.js?v=20270102y"></script>
-<script defer src="link.js?v=20270102y"></script>
-<script defer src="kepala.js?v=20270102y"></script>
-<script defer src="app.js?v=20270102y"></script>
+<script defer src="config.js?v=20270102z"></script>
+<script defer src="auth-m365.js?v=20270102z"></script>
+<script defer src="halte.js?v=20270102z"></script>
+<script defer src="akses.js?v=20270102z"></script>
+<script defer src="pola.js?v=20270102z"></script>
+<script defer src="pekerjaan.js?v=20270102z"></script>
+<script defer src="tugas.js?v=20270102z"></script>
+<script defer src="datahalte.js?v=20270102z"></script>
+<script defer src="absensi-hitung.js?v=20270102z"></script>
+<script defer src="absensi.js?v=20270102z"></script>
+<script defer src="link.js?v=20270102z"></script>
+<script defer src="kepala.js?v=20270102z"></script>
+<script defer src="app.js?v=20270102z"></script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -124,6 +124,7 @@
     <div class="in badan">
       <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
       <div class="kartu dash" id="daftar"></div>
+      <section class="simpanan" aria-labelledby="simpanan-judul"><h2 id="simpanan-judul">Berkas di SharePoint</h2><div><a class="kartu simpan" href="https://transportasijakarta.sharepoint.com/sites/PengembanganPrasarana/Dokumen%20Berbagi/Forms/AllItems.aspx" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6.500l2 2.500H21V19H3z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/></svg><div><h3>Documents</h3><p>Dokumen bersama departemen</p></div><span class="panah" aria-hidden="true">↗</span></a><a class="kartu simpan" href="https://transportasijakarta.sharepoint.com/sites/PengembanganPrasarana/Projects/Forms/AllItems.aspx" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6.500l2 2.500H21V19H3z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round"/></svg><div><h3>Projects</h3><p>Berkas proyek</p></div><span class="panah" aria-hidden="true">↗</span></a></div></section>
     </div>
   </section>
   <section data-layar="gambar" hidden>
@@ -228,7 +229,7 @@
 </main>
 <p id="tugas-kabar" role="status"></p><dialog class="tambah" id="tugas-form" aria-label="Tugas"></dialog>
 <p id="link-kabar" role="status"></p><dialog class="tambah" id="link-ubah" aria-label="Ubah link"></dialog>
-<footer class="kaki-situs"><div class="in"><b id="kaki-nama">Portal Prasarana</b><span class="ver">Versi 1.17 · 2 Januari 2027</span><span id="kaki-data" hidden></span><span class="dep">Departemen Pengembangan Prasarana, Transjakarta</span></div></footer>
-<script src="muat.js?v=20270102y"></script>
+<footer class="kaki-situs"><div class="in"><b id="kaki-nama">Portal Prasarana</b><span class="ver">Versi 1.18 · 2 Januari 2027</span><span id="kaki-data" hidden></span><span class="dep">Departemen Pengembangan Prasarana, Transjakarta</span></div></footer>
+<script src="muat.js?v=20270102z"></script>
 </body>
 </html>
