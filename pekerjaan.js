@@ -165,6 +165,8 @@
   window.Pekerjaan = {
     siapkan() { ambil().catch(() => {}); },
     adaData: () => Boolean(data),
-    async buka() { await ambil(); gambar(); }
+    async buka() { await ambil(); gambar(); },
+    // Dipakai profil halte: nama pekerjaan dan keadaannya hari ini.
+    async ringkas() { await ambil(); const kini = hariIni(); return data.proyek.map(p => { const s = nilai(p, kini); return { n: p.n, st: STATUS[s[0]][0], ket: s[1] }; }); }
   };
 })();

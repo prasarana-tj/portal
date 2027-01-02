@@ -10,18 +10,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=20270102i">
-<link rel="stylesheet" href="voh.css?v=20270102i">
-<link rel="stylesheet" href="voh-portal.css?v=20270102i">
-<link rel="stylesheet" href="pekerjaan.css?v=20270102i">
+<link rel="stylesheet" href="gaya.css?v=20270102k">
+<link rel="stylesheet" href="voh.css?v=20270102k">
+<link rel="stylesheet" href="voh-portal.css?v=20270102k">
+<link rel="stylesheet" href="pekerjaan.css?v=20270102k">
+<link rel="stylesheet" href="datahalte.css?v=20270102k">
 <!-- defer: semua diunduh bersamaan, lalu dijalankan berurutan setelah halaman terbaca -->
 <script defer src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
-<script defer src="config.js?v=20270102i"></script>
-<script defer src="auth-m365.js?v=20270102i"></script>
-<script defer src="halte.js?v=20270102i"></script>
-<script defer src="akses.js?v=20270102i"></script>
-<script defer src="pekerjaan.js?v=20270102i"></script>
-<script defer src="app.js?v=20270102i"></script>
+<script defer src="config.js?v=20270102k"></script>
+<script defer src="auth-m365.js?v=20270102k"></script>
+<script defer src="halte.js?v=20270102k"></script>
+<script defer src="akses.js?v=20270102k"></script>
+<script defer src="pekerjaan.js?v=20270102k"></script>
+<script defer src="datahalte.js?v=20270102k"></script>
+<script defer src="app.js?v=20270102k"></script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -29,7 +31,7 @@
     <div class="merek"><b id="judul">Departemen Pengembangan Prasarana</b><span class="sub"><a id="ke-beranda" href="./" hidden><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Beranda</a><span id="subjudul">Portal terintegrasi</span></span></div>
     <div class="hd"><details class="akun" id="akun" hidden><summary aria-label="Akun"><i id="inisial" aria-hidden="true"></i><span id="nama"></span><svg class="bi panah-akun" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.500 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="kotak"><b id="nama-lengkap"></b><span id="email"></span><button class="butir" id="salin" type="button"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.500 5.500V3a1 1 0 0 1 1-1H13a1 1 0 0 1 1 1v6.500a1 1 0 0 1-1 1h-2.500M3 5.500h6.500a1 1 0 0 1 1 1V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6.500a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.300" stroke-linejoin="round"/></svg><span role="status">Salin alamat login</span></button><button class="butir" id="keluar" type="button"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z"/><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg><span>Keluar</span></button></div></details><img class="logo" src="logo-tj.png" alt="Transjakarta" width="184" height="128"></div>
   </div>
-</div><nav class="rute" id="nav" aria-label="Menu" hidden><a href="./" aria-current="page">Beranda</a><a href="./?d=halte" id="nav-halte" hidden>Voice of Halte</a><a href="./?d=pekerjaan" id="nav-pekerjaan" hidden>Pekerjaan</a><a href="./?d=gambar" id="nav-gambar" hidden>Standar gambar</a><a href="./?d=akses" id="nav-akses" hidden>Akses portal</a></nav></header>
+</div><nav class="rute" id="nav" aria-label="Menu" hidden><a href="./" aria-current="page">Beranda</a><a href="./?d=halte" id="nav-halte" hidden>Voice of Halte</a><a href="./?d=data-halte" id="nav-datahalte" hidden>Data halte</a><a href="./?d=pekerjaan" id="nav-pekerjaan" hidden>Pekerjaan</a><a href="./?d=gambar" id="nav-gambar" hidden>Standar gambar</a><a href="./?d=akses" id="nav-akses" hidden>Akses portal</a></nav></header>
 <div class="strip" id="strip" aria-hidden="true"></div>
 <main>
   <section data-layar="muat" id="muat" class="muat">
@@ -40,6 +42,7 @@
     <div data-rangka="dalam" class="in badan rk" aria-hidden="true" hidden><div class="kartu"><div class="baris"><div><i style="--w:190px;--t:22px"></i><i style="--w:min(360px,90%)"></i></div></div><div class="baris"><div><i style="--w:190px;--t:22px"></i><i style="--w:min(360px,90%)"></i></div></div></div></div>
     <div data-rangka="gambar" class="in badan rk" aria-hidden="true" hidden><i style="--t:clamp(240px,34vw,380px)"></i><i style="--w:160px;--t:24px"></i><i style="--t:150px"></i></div>
     <div data-rangka="kelola" class="in badan rk" aria-hidden="true" hidden><i style="--w:210px;--t:26px"></i><div class="kartu"><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div></div></div>
+    <div data-rangka="datahalte" class="in badan rk" aria-hidden="true" hidden><i style="--w:min(460px,90%);--t:28px"></i><div class="rk-pk"><i style="--t:112px"></i><i style="--t:112px"></i><i style="--t:112px"></i><i style="--t:112px"></i><i style="--t:112px"></i></div><i style="--t:300px"></i></div>
     <div data-rangka="pekerjaan" class="in badan rk" aria-hidden="true" hidden><i style="--w:min(520px,90%);--t:28px"></i><div class="rk-pk"><i style="--t:112px"></i><i style="--t:112px"></i><i style="--t:112px"></i><i style="--t:112px"></i><i style="--t:112px"></i></div><i style="--t:300px"></i></div>
     <div data-rangka="halte" class="rk" aria-hidden="true" hidden>
       <div class="in rk-a"><i style="--w:min(420px,80%);--t:28px"></i><i style="--t:72px"></i><i style="--w:55%"></i></div>
@@ -141,6 +144,11 @@
           <fieldset><legend>Boleh membuka</legend><div data-izin></div></fieldset><p class="galat" role="alert"></p><button class="btn" type="submit" data-tunggu="Menambahkan…">Tambahkan</button></form></dialog>
     </div>
   </section>
+  <section data-layar="datahalte" hidden>
+    <div class="hero"><div class="in"><h1>Data halte</h1></div></div>
+    <div class="in badan pk-pesan"><div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div></div>
+    <div id="datahalte-isi"></div>
+  </section>
   <section data-layar="pekerjaan" hidden>
     <div class="hero"><div class="in dua-sisi"><h1>Pekerjaan prasarana</h1><div id="pekerjaan-alat"></div></div></div>
     <div class="in badan pk-pesan"><div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div></div>
@@ -153,7 +161,7 @@
     <div id="halte-isi"></div>
   </section>
 </main>
-<footer class="kaki-situs"><div class="in"><b id="kaki-nama">Portal Prasarana</b><span class="ver">Versi 1.7 · 2 Januari 2027</span><span id="kaki-data" hidden></span><span class="dep">Departemen Pengembangan Prasarana, Transjakarta</span></div></footer>
-<script src="muat.js?v=20270102i"></script>
+<footer class="kaki-situs"><div class="in"><b id="kaki-nama">Portal Prasarana</b><span class="ver">Versi 1.8 · 2 Januari 2027</span><span id="kaki-data" hidden></span><span class="dep">Departemen Pengembangan Prasarana, Transjakarta</span></div></footer>
+<script src="muat.js?v=20270102k"></script>
 </body>
 </html>
