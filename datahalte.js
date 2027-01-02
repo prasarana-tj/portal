@@ -138,7 +138,7 @@
       el("section", [kembali, el("div", [judul, ...lencana(h.k)], "dh-judul"), el("p", [[tipe.length ? "Halte " + tipe.join(", ").toLowerCase() : "", h.kat.join(", ")].filter(Boolean).join(", "), utama.al ? ". " + utama.al : ""], "mut"), alat,
         kotak,
         h.luas ? el("p", kecil ? `Lebih luas dari ${des(kecil / ada.length * 100)}% halte lain.` : "Ini halte dengan luas terkecil.", "mut") : ""], "pk-bg"),
-      izin.pekerjaan ? blok("Pekerjaan di halte ini", Pekerjaan.ringkas(), l => { const p = l.filter(x => sebut(x.n).has(h)); return p.length ? [el("ol", p.map(x => el("li", [el("span", [el("b", x.n), el("small", x.ket)]), el("em", x.st)])), "kartu dh-ringkas"), tautan("Buka Pekerjaan", "./?d=pekerjaan", "btn g")] : [el("p", "Tidak ada pekerjaan 2027 yang menyebut nama halte ini.", "kartu kosong")]; }) : "",
+      izin.pekerjaan ? blok("Pekerjaan di halte ini", Pekerjaan.ringkas(), l => { const p = l.filter(x => sebut(x.n).has(h)); return p.length ? [el("ol", p.map(x => el("li", [el("span", [el("b", x.n), el("small", x.ket)]), el("em", x.st)])), "kartu dh-ringkas"), tautan("Buka Monitoring", "./?d=pekerjaan", "btn g")] : [el("p", "Tidak ada pekerjaan 2027 yang menyebut nama halte ini.", "kartu kosong")]; }) : "",
       izin.halte ? blok("Kata pelanggan", Halte.tentang(PORTAL_CONFIG, [h.n, ...h.lain]), d => suara(h, d)) : "",
       el("section", [el("h2", h.b.length > 1 ? `Rincian ${h.b.length} bagian bangunan` : "Rincian bangunan"), tabelBangunan(h)], "pk-bg")];
   }

@@ -4,11 +4,11 @@
   const $ = s => document.querySelector(s);
   // Kunci izin, nama, penjelasan, izin induknya, dan nama pendek. Halaman Akses portal menggambar semuanya dari daftar ini.
   const IZIN = [
+    ["pekerjaan", "Monitoring pekerjaan", "Jadwal proyek dan KPI, tanpa nilai rupiah", "", "Monitoring"],
+    ["anggaran", "Anggaran", "Nilai RKA di Monitoring pekerjaan", "pekerjaan", "Anggaran"],
+    ["tugas", "Tugas tim", "Mengerjakan tugas tim dan bisa dipilih sebagai PIC", "pekerjaan", "Tugas"],
     ["halte", "Voice of Halte", "Suara pelanggan tentang halte", "", "Voice of Halte"],
     ["komentar", "Isi komentar pelanggan", "Teks asli komentar di Voice of Halte", "halte", "Isi komentar"],
-    ["pekerjaan", "Pekerjaan prasarana", "Jadwal proyek dan KPI, tanpa nilai rupiah", "", "Pekerjaan"],
-    ["anggaran", "Anggaran", "Nilai RKA di Pekerjaan prasarana", "pekerjaan", "Anggaran"],
-    ["tugas", "Tugas tim", "Mengerjakan tugas tim dan bisa dipilih sebagai PIC", "pekerjaan", "Tugas"],
     ["absensi", "Rekap absensi", "Hanya absensinya sendiri", "", "Absensi"],
     ["timesheet", "Timesheet (pembimbing)", "Meninjau laporan semua pemagang", "", "Timesheet"]
   ];
@@ -197,7 +197,7 @@
     const cari = el("input", null, { type: "search", placeholder: "Cari nama atau divisi", ariaLabel: "Cari orang untuk menu ini", autocomplete: "off" });
     cari.addEventListener("input", () => { const q = cari.value.trim().toLowerCase(); for (const [o, l] of baris) l.hidden = !`${o.nama} ${o.email} ${o.divisi}`.toLowerCase().includes(q); });
     const tulis = () => { for (const [o, , i, s] of baris) { const a = kunci(o, k); i.checked = punya(o, k); i.disabled = Boolean(a); s.textContent = a || o.divisi || o.email || ""; } hitung.textContent = `${daftar.orang.filter(o => punya(o, k)).length} dari ${daftar.orang.length} orang bisa membuka.`; };
-    tulis(); panelBuka(nama, [el("p", ket + "."), ...(induk ? [el("p", `Menyalakannya ikut menyalakan ${NAMA[induk]}.`, { className: "mut" })] : []), hitung, ...(baris.length > 8 ? [cari] : []), el("div", [el("div", baris.map(b => b[1]))], { className: "izin" })], [], tulis);
+    tulis(); panelBuka(nama, [el("p", ket + "."), ...(induk ? [el("p", `Menyalakannya ikut menyalakan ${NAMA[induk]}.`, { className: "mut" })] : []), hitung, ...(baris.length > 8 ? [cari] : []), el("div", [el("div", baris.map(b => b[1]))], { className: "izin rata" })], [], tulis);
   }
   function panelAjuan(a) {
     const o = { ...a, izin: rapikan(a, { halte: true }) }, setuju = el("button", "Setujui", { type: "button", className: "btn" }), atas = pilihan(o, () => periksa()), periksa = () => { setuju.disabled = !IZIN.some(([k]) => o.izin[k]); };
