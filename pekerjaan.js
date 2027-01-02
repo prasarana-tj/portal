@@ -1,4 +1,4 @@
-// Pekerjaan prasarana: pemantauan proyek, KPI, dan anggaran.
+// Monitoring pekerjaan: pemantauan proyek, KPI, dan anggaran.
 // Datanya dari script Google sesuai izin orangnya dan hanya ada di memori tab. Bagian rupiah tidak dikirim tanpa izin Anggaran.
 (() => {
   const ASAL = document.currentScript?.src || location.href, $ = s => document.querySelector(s), BLN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];

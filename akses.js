@@ -2,15 +2,15 @@
 // Semua izin diperiksa oleh script Google. Halaman ini hanya menampilkan hasilnya.
 (() => {
   const $ = s => document.querySelector(s);
-  // Kunci izin, namanya, dan penjelasan singkat. Halaman Akses portal menggambar semua kolomnya dari daftar ini.
+  // Kunci izin, nama, penjelasan, izin induknya, dan nama pendek. Halaman Akses portal menggambar semuanya dari daftar ini.
   const IZIN = [
-    ["halte", "Voice of Halte", "Dashboard suara pelanggan tentang halte"],
-    ["komentar", "Isi komentar pelanggan", "Teks asli komentar di Voice of Halte"],
-    ["timesheet", "Timesheet (pembimbing)", "Meninjau laporan semua pemagang"],
-      ["absensi", "Rekap absensi", "Hanya absensinya sendiri"],
-    ["pekerjaan", "Pekerjaan prasarana", "Jadwal proyek dan KPI, tanpa nilai rupiah"],
-    ["anggaran", "Anggaran", "Nilai RKA di Pekerjaan prasarana"],
-    ["tugas", "Tugas tim", "Melihat dan mengerjakan tugas tim, serta PIC pekerjaan"]
+    ["pekerjaan", "Monitoring pekerjaan", "Jadwal proyek dan KPI, tanpa nilai rupiah", "", "Monitoring"],
+    ["anggaran", "Anggaran", "Nilai RKA di Monitoring pekerjaan", "pekerjaan", "Anggaran"],
+    ["tugas", "Tugas tim", "Mengerjakan tugas tim dan bisa dipilih sebagai PIC", "pekerjaan", "Tugas"],
+    ["halte", "Voice of Halte", "Suara pelanggan tentang halte", "", "Voice of Halte"],
+    ["komentar", "Isi komentar pelanggan", "Teks asli komentar di Voice of Halte", "halte", "Isi komentar"],
+    ["absensi", "Rekap absensi", "Hanya absensinya sendiri", "", "Absensi"],
+    ["timesheet", "Timesheet (pembimbing)", "Meninjau laporan semua pemagang", "", "Timesheet"]
   ];
   const PESAN = {
     EMAIL: "Periksa lagi alamat emailnya.", EMAIL_KANTOR: "Pakai alamat email @transjakarta.co.id.",
@@ -116,17 +116,34 @@
   }
 
   // ---- Akses portal ----
-  // Satu tombol geser per izin. Di layar lebar menjadi kolom tabel, di ponsel menjadi daftar berketerangan.
-  const centang = (izin, tamu, ubah) => {
-    const w = el("div", null, { className: "izin" }), nilai = { ...izin };
-    const kotak = IZIN.map(([k, nama, ket]) => {
-      const i = el("input", null, { type: "checkbox", checked: Boolean(izin[k]) }); for (const [a, v] of [["role", "switch"], ["aria-label", nama], ["aria-description", ket]]) i.setAttribute(a, v);
-      i.addEventListener("change", async () => { nilai[k] = i.checked; if (k === "halte" && !i.checked) nilai.komentar = false; if (k === "pekerjaan" && !i.checked) nilai.anggaran = nilai.tugas = false; atur(); await ubah?.({ ...nilai }, w); });
-      const l = el("label", [el("span", [el("b", nama), el("small", ket)]), i]); w.append(l); return [k, i, l];
-    });
-    const atur = () => { for (const [k, i, l] of kotak) { i.checked = Boolean(nilai[k]); if (k === "anggaran" || k === "tugas") { i.disabled = !nilai.pekerjaan; l.title = nilai.pekerjaan ? "" : "Nyalakan Pekerjaan prasarana dulu"; } if (k === "komentar") { i.disabled = tamu || !nilai.halte; l.title = tamu ? "Tidak tersedia untuk tamu luar Transjakarta" : nilai.halte ? "" : "Nyalakan Voice of Halte dulu"; } } };
-    atur(); w.nilai = nilai; w.pasang = v => { Object.assign(nilai, v); atur(); };
-    return w;
+  // Aturan izin yang saling bergantung: menyalakan anak ikut menyalakan induknya, mematikan induk ikut mematikan anaknya.
+  const NAMA = Object.fromEntries(IZIN.map(x => [x[0], x[1]])), anak = k => IZIN.filter(x => x[3] === k).map(x => x[0]);
+  const KELOMPOK = IZIN.filter(x => !x[3]).map(x => [x, ...IZIN.filter(y => y[3] === x[0])]);
+  // Pengelola selalu memegang izin ini di server, apa pun yang tersimpan.
+  const TETAP = ["pekerjaan", "anggaran", "tugas", "absensi"];
+  const kunci = (o, k) => o.pengelola && TETAP.includes(k) ? "Selalu aktif untuk pengelola" : o.tamu && k === "komentar" ? "Tidak tersedia untuk tamu luar Transjakarta" : "";
+  const punya = (o, k) => Boolean(o.izin[k] || o.pengelola && TETAP.includes(k));
+  const rapikan = (o, z) => { const n = {}; for (const [k, , , induk] of IZIN) n[k] = Boolean(z[k]) && !(o.tamu && k === "komentar") && (!induk || Boolean(z[induk])); return n; };
+  const ubahSatu = (o, z, k, ya) => { const n = { ...z, [k]: ya }, induk = IZIN.find(x => x[0] === k)[3]; if (ya && induk) n[induk] = true; if (!ya) for (const a of anak(k)) n[a] = false; return rapikan(o, n); };
+  const sakelar = (nama, ket, ubah) => {
+    const i = el("input", null, { type: "checkbox" }), s = el("small", ket); i.setAttribute("role", "switch"); i.setAttribute("aria-label", nama); i.setAttribute("aria-description", ket);
+    i.addEventListener("change", () => ubah(i.checked)); return [el("label", [el("span", [el("b", nama), s]), i]), i, s];
+  };
+  // Daftar izin satu orang, dikelompokkan per menu. Dipakai di panel orang, permintaan, dan Tambah orang.
+  const daftarIzin = (o, ubah) => {
+    const w = el("div", null, { className: "izin" }), semua = [];
+    for (const kel of KELOMPOK) w.append(el("div", kel.map(([k, nama, ket]) => { const [l, i, s] = sakelar(nama, ket, ya => ubah(k, ya)); semua.push([k, ket, i, s]); return l; })));
+    w.tulis = () => { for (const [k, ket, i, s] of semua) { const alasan = kunci(o, k); i.checked = punya(o, k); i.disabled = Boolean(alasan); s.textContent = alasan || ket; } };
+    w.tulis(); return w;
+  };
+  // Pilihan yang belum disimpan, untuk orang baru dan permintaan.
+  const pilihan = (o, saat) => { const w = daftarIzin(o, (k, ya) => { o.izin = ubahSatu(o, o.izin, k, ya); w.tulis(); saat?.(); }); return w; };
+  // Menyalin izin orang lain, supaya orang dengan tugas yang sama tidak perlu diatur satu per satu.
+  const samakan = (kecuali, pakai) => {
+    const s = el("select"), isi = (daftar?.orang || []).filter(x => x !== kecuali && !x.pengelola && IZIN.some(([k]) => x.izin[k]));
+    s.append(el("option", "Pilih orang", { value: "" }), ...isi.map(x => el("option", x.nama || x.email, { value: x.id })));
+    s.addEventListener("change", () => { const x = isi.find(y => y.id === s.value); if (x) pakai(x); s.value = ""; });
+    return el("label", ["Samakan izinnya dengan", s], { className: "samakan", hidden: !isi.length });
   };
   // Mencabut dan menolak perlu dua kali tekan, supaya tidak terjadi karena salah sentuh.
   const duaKali = (teks, yakin, kerja) => {
@@ -146,22 +163,67 @@
   // Izin selalu tersimpan di portal dulu. "tunda" berarti timesheet belum menerima daftar pembimbing yang baru.
   const tunda = t => { if (t) $("#tunda").hidden = t !== "tunda"; };
   let ubahan = 0;
-  const coba = async (kerja, teks, batalkan) => { ubahan++; kabar("Menyimpan…"); try { const r = await kerja(); tunda(r.timesheet); kabar(teks, false, batalkan); return r; } catch (e) { console.error(e); kabar(kata(e), true); return null; } finally { ubahan++; } };
+  const coba = async (kerja, teks, batalkan) => { ubahan++; kabar("Menyimpan…"); try { const r = await kerja(); tunda(r.timesheet); if (teks !== null) kabar(teks, false, batalkan); return r; } catch (e) { console.error(e); kabar(kata(e), true); return null; } finally { ubahan++; } };
+  // Sakelar langsung berubah di layar. Tekanan berikutnya selagi menyimpan digabung menjadi satu kiriman.
+  const sama = (a, b) => IZIN.every(([k]) => Boolean(a[k]) === Boolean(b[k]));
+  async function atur(o, mau, kembali) {
+    const nama = o.nama || o.email, awal = o.awal ||= { ...o.izin }; o.izin = rapikan(o, mau); tulisUlang(); if (o.sibuk) return;
+    o.sibuk = true; let simpanan = awal, r;
+    do { const kirimnya = o.izin; r = await coba(() => minta("atur", { id: o.id, izin: kirimnya }), null); if (r) simpanan = { ...r.izin }; if (r && o.izin === kirimnya) break; } while (r);
+    o.izin = simpanan; o.sibuk = false; o.awal = null; tulisUlang();
+    if (r) kabar(kembali ? `Izin ${nama} dikembalikan.` : `Izin ${nama} tersimpan.`, false, kembali || sama(awal, o.izin) ? null : () => atur(o, awal, true));
+  }
   const inisial = n => { const k = n.split(/[^\p{L}]+/u).filter(Boolean); return ((k[0] || "?")[0] + (k.length > 1 ? k[k.length - 1][0] : "")).toUpperCase(); };
   const unik = l => l.filter((x, i, a) => x && a.indexOf(x) === i);
-  const siapa = (o, ket) => el("div", [el("i", inisial(o.nama || o.email), { className: "bulat", ariaHidden: "true" }), el("div", [el("h3", o.nama || o.email), ...ket])], { className: "siapa" });
+  const siapa = (o, ket, judul = "h3") => { const h = el(judul, o.nama || o.email); if (o.pengelola) h.append(el("em", "Pengelola")); return el("div", [el("i", inisial(o.nama || o.email), { className: "bulat", ariaHidden: "true" }), el("div", [h, ...ket.filter(Boolean).map(x => el("p", x))])], { className: "siapa" }); };
+  const tanggal = w => new Date(w).toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
 
-  let siapKelola = false, berubah = () => {}, daftar = null;
-  async function layarKelola(status) {
-    if (!status.kelola) throw new Error("BUKAN_PENGELOLA");
+  // Satu panel untuk semua: izin satu orang, pemegang satu menu, permintaan, dan orang baru.
+  let tulisPanel = null, asal = null;
+  function panelBuka(judul, badan, kaki, tulis) {
+    const w = $("#panel"); asal ||= document.activeElement?.dataset?.kunci || null; $("#panel-judul").textContent = judul;
+    $("#panel-isi").replaceChildren(...badan); $("#panel-kaki").replaceChildren(...kaki); $("#panel-kaki").hidden = !kaki.length; tulisPanel = tulis; kabar("");
+    if (!w.open) { w.append($("#kelola-kabar")); w.showModal(); } $("#panel-isi").scrollTop = 0; $("#panel-judul").focus();
+  }
+  const panelTutup = () => $("#panel").open && $("#panel").close();
+  function panelOrang(o) {
+    const d = daftarIzin(o, (k, ya) => atur(o, ubahSatu(o, o.izin, k, ya)));
+    panelBuka("Izin orang", [siapa(o, [o.divisi, unik([o.email, o.akun]).join(", "), o.tamu ? "Tamu luar Transjakarta" : o.akun365 ? "Masuk dengan Microsoft 365" : "Masuk dengan kode email"]), el("h3", "Boleh membuka"), d, umum(), ...(o.pengelola ? [] : [samakan(o, x => atur(o, x.izin))])],
+      o.pengelola ? [] : [duaKali("Cabut akses ke portal", "Tekan lagi untuk mencabut", async () => { if (await coba(() => minta("cabut", { id: o.id }), `Akses ${o.nama || o.email} dicabut.`)) { const t = $("#kelola-kabar p").textContent; panelTutup(); await muat(); kabar(t); } })], d.tulis);
+  }
+  function panelMenu(k) {
+    const [, nama, ket, induk] = IZIN.find(x => x[0] === k), hitung = el("p", "", { className: "mut" }), dulu = new Set(daftar.orang.filter(o => punya(o, k)));
+    const baris = [...daftar.orang].sort((a, b) => dulu.has(b) - dulu.has(a)).map(o => { const [l, i, s] = sakelar(o.nama || o.email, o.divisi || o.email || "", ya => atur(o, ubahSatu(o, o.izin, k, ya))); return [o, l, i, s]; });
+    const cari = el("input", null, { type: "search", placeholder: "Cari nama atau divisi", ariaLabel: "Cari orang untuk menu ini", autocomplete: "off" });
+    cari.addEventListener("input", () => { const q = cari.value.trim().toLowerCase(); for (const [o, l] of baris) l.hidden = !`${o.nama} ${o.email} ${o.divisi}`.toLowerCase().includes(q); });
+    const tulis = () => { for (const [o, , i, s] of baris) { const a = kunci(o, k); i.checked = punya(o, k); i.disabled = Boolean(a); s.textContent = a || o.divisi || o.email || ""; } hitung.textContent = `${daftar.orang.filter(o => punya(o, k)).length} dari ${daftar.orang.length} orang bisa membuka.`; };
+    tulis(); panelBuka(nama, [el("p", ket + "."), ...(induk ? [el("p", `Menyalakannya ikut menyalakan ${NAMA[induk]}.`, { className: "mut" })] : []), hitung, ...(baris.length > 8 ? [cari] : []), el("div", [el("div", baris.map(b => b[1]))], { className: "izin rata" })], [], tulis);
+  }
+  function panelAjuan(a) {
+    const o = { ...a, izin: rapikan(a, { halte: true }) }, setuju = el("button", "Setujui", { type: "button", className: "btn" }), atas = pilihan(o, () => periksa()), periksa = () => { setuju.disabled = !IZIN.some(([k]) => o.izin[k]); };
+    const selesai = async teks => { panelTutup(); await muat(); kabar(teks); };
+    setuju.addEventListener("click", async () => { setuju.disabled = true; if (await coba(() => minta("setuju", { id: a.id, izin: o.izin }), null)) await selesai(`${a.nama} sudah diberi akses.`); setuju.disabled = false; });
+    panelBuka("Permintaan akses", [siapa(a, [a.divisi, a.email, `${tanggal(a.waktu)}, ${BUKTI(a)}`]), el("blockquote", a.alasan), el("h3", "Beri izin membuka"), atas, umum(), samakan(null, x => { o.izin = rapikan(o, x.izin); atas.tulis(); periksa(); })],
+      [setuju, duaKali("Tolak", "Tekan lagi untuk menolak", async () => { if (await coba(() => minta("tolak", { id: a.id }), null)) await selesai("Permintaan ditolak."); })], null);
+  }
+  const BUKTI = a => a.tamu ? "tamu luar Transjakarta" : a.akun365 ? "akun Microsoft 365" : "lewat email, belum dibuktikan";
+  const umum = () => el("p", TERBUKA.length ? `${TERBUKA.join(", ").replace(/, ([^,]*)$/, " dan $1")} terbuka untuk semua orang terdaftar.` : "", { className: "mut umum" });
+  let TERBUKA = [];
+
+  let siapKelola = false, berubah = () => {}, daftar = null, sisi = "orang";
+  function pilihSisi(s) { sisi = s; for (const b of document.querySelectorAll("#pilah button")) b.setAttribute("aria-pressed", b.dataset.sisi === s); $("#orang-bagian").hidden = s !== "orang"; $("#menu-bagian").hidden = s !== "menu"; $("#orang-cari").parentElement.hidden = s !== "orang"; }
+  async function layarKelola(status, terbuka = []) {
+    if (!status.kelola) throw new Error("BUKAN_PENGELOLA"); TERBUKA = terbuka;
     if (!siapKelola) {
       siapKelola = true;
-      document.documentElement.style.setProperty("--banyak-izin", IZIN.length);
-      $("#orang-kop").append(el("span", "Orang"), ...IZIN.map(([, nama, ket]) => el("span", [el("b", nama), el("small", ket)])), el("span"));
-      const w = $("#tambah"), f = $("#tambah-form"), c = centang({ halte: true }, false), awal = { ...Object.fromEntries(IZIN.map(([k]) => [k, false])), halte: true }; f.querySelector("[data-izin]").append(c);
-      formulir(f, async v => { const baru = v.email.trim().toLowerCase(); await minta("tambah", { ...v, izin: c.nilai }); w.close(); $("#orang-cari").value = ""; await muat(); kabar(`${v.nama} sudah ditambahkan dan bisa langsung masuk ke portal.`); sorot(baru); });
-      $("#tambah-buka").addEventListener("click", () => { kabar(""); f.reset(); f.querySelector(".galat").textContent = ""; c.pasang(awal); w.showModal(); f.elements.nama.focus(); });
+      const w = $("#tambah"), f = $("#tambah-form"), o = { izin: {} }, c = pilihan(o), tempat = f.querySelector("[data-izin]");
+      formulir(f, async v => { const baru = v.email.trim().toLowerCase(); await minta("tambah", { ...v, izin: o.izin }); w.close(); pilihSisi("orang"); $("#orang-cari").value = ""; await muat(); kabar(`${v.nama} sudah ditambahkan dan bisa langsung masuk ke portal.`); sorot(baru); });
+      $("#tambah-buka").addEventListener("click", () => { kabar(""); f.reset(); f.querySelector(".galat").textContent = ""; o.izin = rapikan(o, { halte: true }); c.tulis(); tempat.replaceChildren(samakan(null, x => { o.izin = rapikan(o, x.izin); c.tulis(); }), c, umum()); w.showModal(); f.elements.nama.focus(); });
       $("#tambah-batal").addEventListener("click", () => w.close());
+      $("#panel-tutup").addEventListener("click", panelTutup);
+      $("#panel").addEventListener("click", e => { if (e.target === e.currentTarget) panelTutup(); });
+      $("#panel").addEventListener("close", () => { $("#kelola-isi").after($("#kelola-kabar")); tulisPanel = null; if (asal) document.querySelector(`[data-kunci="${asal}"]`)?.focus(); asal = null; });
+      for (const b of document.querySelectorAll("#pilah button")) b.addEventListener("click", () => pilihSisi(b.dataset.sisi));
       $("#orang-cari").addEventListener("input", saring);
       $("#kabar-urung").addEventListener("click", () => urung?.());
       $("#tunda-ulang").addEventListener("click", async e => { e.target.disabled = true; const r = await coba(() => minta("sinkron"), ""); if (r) kabar(r.timesheet === "ok" ? "Timesheet sudah menerima daftar terbaru." : "Timesheet masih belum bisa dihubungi. Coba lagi nanti.", r.timesheet !== "ok"); e.target.disabled = false; });
@@ -183,42 +245,35 @@
   }
   async function muat() {
     const mulai = ubahan, d = await minta("daftar");
-    // Izin yang diubah selagi daftar ini diambil lebih baru daripada jawabannya.
-    if (daftar && mulai !== ubahan) return;
-    daftar = d; tunda(d.timesheet || "ok"); gambarAjuan(d.ajuan); gambarOrang(d.orang); berubah(d.ajuan.length);
+    // Izin yang diubah selagi daftar ini diambil lebih baru daripada jawabannya. Panel yang terbuka juga jangan diganti isinya.
+    if (daftar && (mulai !== ubahan || daftar.orang.some(o => o.sibuk) || $("#panel").open)) return;
+    daftar = d; tunda(d.timesheet || "ok"); gambarAjuan(d.ajuan); tulisUlang(); berubah(d.ajuan.length);
   }
+  const tulisUlang = () => { gambarOrang(daftar.orang); gambarMenu(daftar.orang); tulisPanel?.(); };
   function gambarAjuan(ajuan) {
-    $("#ajuan-judul").textContent = ajuan.length ? `Permintaan akses (${ajuan.length})` : "Permintaan akses";
-    $("#ajuan").className = ajuan.length ? "ajuan" : "";
-    $("#ajuan").replaceChildren(...(ajuan.length ? ajuan.map(a => {
-      const c = centang({ halte: true }, a.tamu), setuju = el("button", "Setujui", { type: "button", className: "btn" });
-      setuju.addEventListener("click", async () => { setuju.disabled = true; if (await coba(() => minta("setuju", { id: a.id, izin: c.nilai }), `${a.nama} sudah diberi akses.`)) await muat(); setuju.disabled = false; });
-      const waktu = new Date(a.waktu).toLocaleDateString("id-ID", { day: "numeric", month: "long", timeZone: "Asia/Jakarta" });
-      return el("article", [siapa(a, [el("p", unik([a.email, a.divisi]).join(" · ")), el("p", `${waktu}, ${a.tamu ? "tamu luar Transjakarta" : a.akun365 ? "akun Microsoft 365" : "lewat email, belum dibuktikan"}`)]),
-        el("blockquote", a.alasan), c,
-        el("div", [setuju, duaKali("Tolak", "Tekan lagi untuk menolak", async () => { if (await coba(() => minta("tolak", { id: a.id }), "Permintaan ditolak.")) await muat(); })], { className: "aksi" })], { className: "orang kartu" });
-    }) : [el("p", "Belum ada permintaan. Yang baru akan muncul di sini dan di menu.", { className: "mut" })]));
-  }
-  function gambarOrang(orang) {
-    $("#orang-judul").textContent = `Punya akses (${orang.length})`;
-    const terbuka = new Set([...$("#orang").querySelectorAll(".orang.buka")].map(b => b.dataset.id));
-    $("#orang").replaceChildren(...orang.map(o => {
-      let lama = { ...o.izin }; const nama = o.nama || o.email;
-      const ringkas = el("p", "", { className: "ringkas" }), tulis = () => { ringkas.textContent = IZIN.filter(([k]) => lama[k]).map(x => x[1]).join(", ") || "Belum ada izin"; }; tulis();
-      const simpan = async (nilai, urungkan) => {
-        const dulu = lama, r = await coba(() => minta("atur", { id: o.id, izin: nilai }), urungkan ? `Izin ${nama} dikembalikan.` : `Izin ${nama} tersimpan.`, urungkan ? null : () => simpan(dulu, true));
-        if (r) { lama = { ...r.izin }; o.izin = lama; tulis(); } c.pasang(lama);
-      };
-      const c = centang(o.izin, o.tamu, nilai => simpan(nilai));
-      const s = siapa(o, [el("p", unik([o.email, o.akun, o.divisi]).join(" · ")), el("p", o.tamu ? "Tamu luar Transjakarta" : o.akun365 ? "Masuk dengan Microsoft 365" : "Masuk dengan kode email"), ringkas]);
-      if (o.pengelola) s.querySelector("h3").append(el("em", "Pengelola"));
-      const b = el("div", [s, c, el("div", o.pengelola ? [] : [duaKali("Cabut akses", "Tekan lagi untuk mencabut", async () => { if (await coba(() => minta("cabut", { id: o.id }), `Akses ${nama} dicabut.`)) await muat(); })], { className: "aksi" })], { className: "orang" });
-      // Ponsel: baris ringkas, izinnya dibuka dengan menekan baris.
-      const lipat = el("button", "", { type: "button", className: "lihat" }); lipat.setAttribute("aria-label", "Atur izin " + nama);
-      const buka = ya => { b.classList.toggle("buka", ya); lipat.setAttribute("aria-expanded", ya); }; lipat.addEventListener("click", () => buka(!b.classList.contains("buka"))); s.append(lipat);
-      b.dataset.id = o.id; b.dataset.email = (o.email || "").toLowerCase(); b.dataset.cari = [o.nama, o.email, o.akun, o.divisi].join(" ").toLowerCase(); buka(terbuka.has(o.id)); return b;
+    $("#ajuan-bagian").hidden = !ajuan.length; $("#ajuan-judul").textContent = `Permintaan akses (${ajuan.length})`;
+    $("#ajuan").replaceChildren(...ajuan.map(a => {
+      const b = el("button", "Tinjau", { type: "button", className: "btn" }); b.dataset.kunci = a.id; b.setAttribute("aria-label", "Tinjau permintaan " + a.nama); b.addEventListener("click", () => panelAjuan(a));
+      return el("article", [siapa(a, [unik([a.divisi, tanggal(a.waktu)]).join(", ")]), el("p", a.alasan, { className: "alasan" }), b], { className: "orang" });
     }));
-    saring();
+  }
+  // Tabel baca: satu kolom per izin. Mengubahnya lewat panel, dengan menekan barisnya atau judul kolomnya.
+  function gambarOrang(orang) {
+    $("#orang-jumlah").textContent = orang.length; $("#menu-jumlah").textContent = IZIN.length; $("#orang").style.setProperty("--banyak-izin", IZIN.length); $("#orang-kop").style.setProperty("--banyak-izin", IZIN.length);
+    const fokus = document.activeElement?.dataset?.kunci;
+    $("#orang-kop").replaceChildren(el("span", "Orang"), ...IZIN.map(([k, , , , pendek]) => { const b = el("button", [pendek, el("small", String(orang.filter(o => punya(o, k)).length))], { type: "button", title: `Atur siapa yang boleh membuka ${NAMA[k]}` }); b.dataset.kunci = "kop-" + k; b.addEventListener("click", () => panelMenu(k)); return b; }), el("span"));
+    $("#orang").replaceChildren(...orang.map(o => {
+      const ada = IZIN.filter(([k]) => punya(o, k)), b = el("div", [siapa(o, [o.divisi || o.email]), ...IZIN.map(([k]) => el("i", "", { className: punya(o, k) ? "ada" : "", ariaHidden: "true" })), el("p", ada.map(x => x[4]).join(", ") || "Belum ada izin", { className: "ringkas" })], { className: "orang" });
+      const t = el("button", "", { type: "button", className: "lihat" }); t.dataset.kunci = o.id; t.setAttribute("aria-label", `Atur izin ${o.nama || o.email}. Sekarang: ${ada.map(x => x[1]).join(", ") || "belum ada izin"}`); t.addEventListener("click", () => panelOrang(o)); b.append(t);
+      b.dataset.id = o.id; b.dataset.email = (o.email || "").toLowerCase(); b.dataset.cari = [o.nama, o.email, o.akun, o.divisi].join(" ").toLowerCase(); return b;
+    }));
+    saring(); if (fokus) document.querySelector(`[data-kunci="${fokus}"]`)?.focus();
+  }
+  function gambarMenu(orang) {
+    $("#menu").replaceChildren(...KELOMPOK.map(kel => el("div", kel.map(([k, nama, ket]) => {
+      const n = orang.filter(o => punya(o, k)).length, pita = el("i", "", { className: "pita" }), b = el("button", [el("span", [el("b", nama), el("small", ket)]), el("span", [el("span", `${n} dari ${orang.length} orang`), pita], { className: "isi" })], { type: "button" });
+      pita.style.setProperty("--isi", orang.length ? n / orang.length * 100 + "%" : "0%"); b.dataset.kunci = "menu-" + k; b.addEventListener("click", () => panelMenu(k)); return b;
+    }), { className: "kartu" })), umum());
   }
 
   // Timesheet memeriksa sendiri siapa yang boleh masuk. Portal hanya menitipkan nama akun, atau tiket sekali pakai.

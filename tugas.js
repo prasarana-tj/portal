@@ -260,7 +260,7 @@
     const isi = urutan.length ? urutan.map(([j, x]) => el("div", [el("h3", `${j} (${x.length})`), daftar(x)], "tt-grup")) : [el("p", "Tugas untuk Anda akan muncul di sini. Tulis di kotak di atas untuk menambah tugas sendiri.", "kartu kosong")];
     return [
       kartu(el("h2", a.length ? `${a.length} tugas perlu Anda selesaikan` : "Tidak ada tugas yang menunggu Anda"), cepat ||= buatCepat(), el("div", [el("div", isi, "tt-kiri"), a.length ? el("aside", [el("h3", "Ringkasan"), el("div", [Pola.pita(bagian(a)), ...(dekat.length ? [el("h3", "Tenggat terdekat"), Pola.trayek(dekat)] : [])], "kartu tt-ring")]) : ""], a.length ? "tt-dua" : "")),
-      picSaya.length ? kartu(el("h2", `Anda PIC ${picSaya.length} pekerjaan`), el("p", "Tekan Perbarui setiap ada perkembangan. Isinya langsung tampil di menu Pekerjaan.", "mut"), el("div", picSaya.map(barisPic), "kartu")) : "",
+      picSaya.length ? kartu(el("h2", `Anda PIC ${picSaya.length} pekerjaan`), el("p", "Tekan Perbarui setiap ada perkembangan. Isinya langsung tampil di menu Monitoring.", "mut"), el("div", picSaya.map(barisPic), "kartu")) : "",
       selesai.length ? lipat(`Sudah selesai (${selesai.length})`, () => daftar(selesai.slice(0, 50))) : ""];
   }
   const lipat = (judul, isi) => { const d = el("details", el("summary", judul), "pk-cara"); d.addEventListener("toggle", () => { if (d.open && !d.children[1]) d.append(isi()); }); return d; };

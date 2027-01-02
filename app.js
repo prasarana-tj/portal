@@ -1,7 +1,7 @@
 (() => {
   // Sesaat setelah versi baru tayang, browser bisa memakai halaman lama dari simpanannya bersama skrip baru.
   // Kalau nomornya berbeda, halaman diambil ulang satu kali. Samakan RILIS dengan ?v= di index.html.
-  const RILIS = "20270102y";
+  const RILIS = "20270103a";
   if (!(document.currentScript?.src || "").endsWith("?v=" + RILIS) && sessionStorage.getItem("portal-rilis") !== RILIS) {
     sessionStorage.setItem("portal-rilis", RILIS);
     location.reload();
@@ -12,7 +12,7 @@
   const el = (tag, teks, kelas) => { const e = document.createElement(tag); if (teks) e.textContent = teks; if (kelas) e.className = kelas; return e; };
   const lihat = (id, nama = id) => { if (id !== "muat") Muat.tutup(); if (id === "publik") $("#nav").hidden = true; for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id;
     // Footer bersama: nama halaman, dan tanggal data hanya di Voice of Halte.
-    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal", absensi: "Rekap absensi", gambar: "Standar gambar kerja", link: "URL Shortener", pekerjaan: "Pekerjaan prasarana", tugas: "Tugas tim", datahalte: "Data halte" }[nama] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
+    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal", absensi: "Rekap absensi", gambar: "Standar gambar kerja", link: "URL Shortener", pekerjaan: "Monitoring pekerjaan", tugas: "Tugas tim", datahalte: "Data halte" }[nama] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
   const pesan = (judul, isi) => { for (const p of document.querySelectorAll("[data-pesan]")) { p.hidden = !judul; p.children[0].textContent = judul || ""; p.children[1].textContent = isi || ""; p.children[2]?.remove(); } };
 
   const tautan = v => { const u = v && typeof v === "object" ? v.Url : v; try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch { return null; } };
@@ -35,12 +35,12 @@
 
   // Dipakai selama daftar di SharePoint masih kosong atau belum bisa dibaca.
   const BAWAAN = [
+    { izin: "pekerjaan", Title: "Monitoring pekerjaan", Keterangan: "Jadwal proyek, capaian KPI, dan anggaran 2027", Tautan: location.origin + location.pathname + "?d=pekerjaan" },
+    { izin: "tugas", ikon: "tugas", Title: "Tugas tim", Keterangan: "PIC pekerjaan, tugas, tenggat, dan hambatan tim", Tautan: location.origin + location.pathname + "?d=tugas" },
     { izin: "halte", Title: "Voice of Halte", Keterangan: "Suara pelanggan tentang halte di media sosial", Tautan: location.origin + location.pathname + "?d=halte" },
     { ikon: "data-halte", Title: "Data halte", Keterangan: "Luas, fasilitas, dan kondisi tiap halte", Tautan: location.origin + location.pathname + "?d=data-halte" },
-    { izin: "pekerjaan", Title: "Pekerjaan prasarana", Keterangan: "Jadwal proyek, capaian KPI, dan anggaran 2027", Tautan: location.origin + location.pathname + "?d=pekerjaan" },
-    { izin: "tugas", ikon: "tugas", Title: "Tugas tim", Keterangan: "PIC pekerjaan, tugas, tenggat, dan hambatan tim", Tautan: location.origin + location.pathname + "?d=tugas" },
-    { Title: "Standar gambar kerja", Keterangan: "Standar, templat AutoCAD, dan contoh gambar prasarana", Tautan: location.origin + location.pathname + "?d=gambar" },
     { izin: "absensi", Title: "Rekap absensi", Keterangan: "Ketepatan waktu, koreksi, cuti, lembur, dan absen yang perlu ditindak", Tautan: location.origin + location.pathname + "?d=absensi" },
+    { Title: "Standar gambar kerja", Keterangan: "Standar, templat AutoCAD, dan contoh gambar prasarana", Tautan: location.origin + location.pathname + "?d=gambar" },
     { ikon: "link", Title: "URL Shortener", Keterangan: "Ubah link panjang jadi pendek, lengkap dengan kode QR", Tautan: location.origin + location.pathname + "?d=link" },
     { izin: "timesheet", Title: "Timesheet magang", Keterangan: "Laporan harian pemagang dan tinjauan pembimbing", Tautan: "https://prasarana-tj.github.io/timesheet-maganghub/" }
   ];
@@ -87,7 +87,7 @@
       if (!status) return tunggu();
       // Daftar dari kunjungan sebelumnya di tab ini langsung tampil, lalu dicocokkan lagi dengan script.
       if (Akses.adaDaftar()) { lihat("kelola"); $("#kelola-isi").hidden = false; } else tunggu();
-      try { await Akses.layarKelola(status); $("#kelola-isi").hidden = false; } catch (e) { if (ini === giliran) { $("#kelola-isi").hidden = true; gagalData(e); } }
+      try { await Akses.layarKelola(status, BAWAAN.filter(b => !b.izin).map(b => b.Title)); $("#kelola-isi").hidden = false; } catch (e) { if (ini === giliran) { $("#kelola-isi").hidden = true; gagalData(e); } }
       if (ini === giliran) lihat("kelola");
       return;
     }
