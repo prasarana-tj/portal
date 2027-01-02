@@ -202,9 +202,11 @@
     // Dipanggil lebih awal supaya halaman cepat terbuka. Galat di sini diabaikan; buka() mencoba lagi dan menampilkannya.
     siapkanAlat() { siapkanAlat().catch(() => {}); },
     siapkanData(c) { if (c.skrip) ambil(c).catch(() => {}); },
-    async buka(c) {
+    terbuka: () => terpasang,
+    async buka(c, saatData) {
       if (terpasang) return;
       const [umum] = await Promise.all([ambil(c), siapkanAlat()]);
+      await saatData?.();
       if (terpasang) return;
       pasang(document.querySelector("#halte-isi"), umum);
       terpasang = true;

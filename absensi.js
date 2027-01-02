@@ -45,7 +45,7 @@
 
   // ---- Grafik. Setiap grafik digambar ulang saat lebarnya berubah ----
   const daftarGrafik = new Map();
-  const ukur = new ResizeObserver(a => { for (const { target: t } of a) { const g = daftarGrafik.get(t), w = Math.round(t.clientWidth); if (!t.isConnected) { daftarGrafik.delete(t); ukur.unobserve(t); } else if (g && w && g.w !== w) { g.w = w; t.replaceChildren(g.gambar(w)); } } });
+  const ukur = new ResizeObserver(a => { for (const { target: t } of a) { const g = daftarGrafik.get(t), w = Math.round(t.clientWidth); if (!t.isConnected) { daftarGrafik.delete(t); ukur.unobserve(t); } else if (g && w && g.w !== w) { g.w = w; t.replaceChildren(g.gambar(w)); const p = t.parentElement; if (p.classList.contains("geser")) p.scrollLeft = p.scrollWidth; } } });
   const grafik = (gambar, kelas = "") => { const e = el("div", null, { className: "grf " + kelas }); daftarGrafik.set(e, { gambar, w: 0 }); ukur.observe(e); return e; };
   const ulang = e => { const g = daftarGrafik.get(e); if (g?.w) e.replaceChildren(g.gambar(g.w)); };
   const bingkai = (w, h, label, isi) => sv("svg", { viewBox: `0 0 ${w} ${h}`, height: h, role: "img", "aria-label": label }, isi);
@@ -56,24 +56,24 @@
 
   /** Batang bertumpuk per bulan. rows: [{bulan, seg: [[nilai, warna]], atas, ket: [judul, baris]}] */
   function batang(w, { rows, maks, skala, satuan = "", tinggi = 240, label }) {
-    const kiri = 40, bawah = tinggi - 26, atas = 24, lebar = (w - kiri) / rows.length, y = v => bawah - (bawah - atas) * v / maks;
+    const kiri = 46, bawah = tinggi - 26, atas = 24, lebar = (w - kiri) / rows.length, y = v => bawah - (bawah - atas) * v / maks;
     return bingkai(w, tinggi, label, [...skala.filter(v => v <= maks).flatMap(v => [garis(kiri, w, y(v)), teks(kiri - 8, y(v) + 4, num(v) + satuan, "ax", "end")]), ...rows.flatMap((r, i) => {
       const x = kiri + i * lebar + lebar * .13, bw = lebar * .74; let n = 0;
       const k = r.seg.flatMap(([v, c, ket]) => { if (!v) return []; const a = y(n), b = y(n += v), q = kotak(x, b, bw, a - b - (r.seg.length > 1 ? 1.5 : 0), c); return [ket ? beri(q, ...ket) : q]; });
       const sentuh = r.ket ? [beri(kotak(x, atas, bw, bawah - atas, "transparent"), ...r.ket)] : [];
-      return [...k, teks(x + bw / 2, tinggi - 8, bln(r.bulan)), r.atas !== "" && r.atas != null ? teks(x + bw / 2, (r.tetap ? atas : y(n)) - 7, r.atas, "nl") : null, ...sentuh];
+      return [...k, lebar >= 27 || i % 2 === 0 ? teks(x + bw / 2, tinggi - 8, bln(r.bulan)) : null, r.atas !== "" && r.atas != null ? teks(x + bw / 2, (r.tetap ? atas : y(n)) - 7, r.atas, "nl") : null, ...sentuh];
     })]);
   }
   function sebaran(w, rows, langkah, shift, batas, lewat, label) {
     if (!rows.length) return el("p", "Belum ada data.", { className: "mut" });
-    const tinggi = 210, kiri = 36, bawah = tinggi - 26, atas = 10, a = rows[0].menit, b = rows.at(-1).menit + langkah, skala = rapi(Math.max(...rows.map(r => r.jumlah))), maks = skala.at(-1), x = m => kiri + (w - kiri - 18) * (m - a) / (b - a), y = v => bawah - (bawah - atas) * v / maks, j = m => `${String(Math.floor(m / 60)).padStart(2, "0")}.${String(m % 60).padStart(2, "0")}`;
+    const tinggi = 210, kiri = 46, bawah = tinggi - 26, atas = 10, a = rows[0].menit, b = rows.at(-1).menit + langkah, skala = rapi(Math.max(...rows.map(r => r.jumlah))), maks = skala.at(-1), x = m => kiri + (w - kiri - 18) * (m - a) / (b - a), y = v => bawah - (bawah - atas) * v / maks, j = m => `${String(Math.floor(m / 60)).padStart(2, "0")}.${String(m % 60).padStart(2, "0")}`;
     const tanda = []; for (let m = Math.ceil(a / 60) * 60; m < b; m += w < 420 ? 120 : 60) if (x(m) > kiri + 8 || m === a) tanda.push(teks(x(m), tinggi - 8, j(m)));
     return bingkai(w, tinggi, label, [...skala.flatMap(v => [garis(kiri, w, y(v)), teks(kiri - 8, y(v) + 4, num(v), "ax", "end")]), ...tanda, ...rows.map(r => beri(kotak(x(r.menit) + .5, y(r.jumlah), x(r.menit + langkah) - x(r.menit) - 1.5, bawah - y(r.jumlah), r.menit >= batas ? lewat : warna("tepat")), `${j(r.menit)} sampai ${j(r.menit + langkah)}`, [`${num(r.jumlah)} hari`])),
       sv("line", { x1: x(shift), x2: x(shift), y1: atas, y2: bawah, class: "shift" })]);
   }
   const ketHari = r => [SL[r.status] + (r.dikoreksi && r.status.startsWith("tanpa") ? ", sudah diajukan" : ""), r.masuk || r.pulang ? `Masuk ${jam(r.masuk)}, pulang ${jam(r.pulang)}` : "", r.telat_menit ? `Telat ${lama(r.telat_menit)}` : "", r.dikoreksi && !r.status.startsWith("tanpa") ? "Pernah diajukan koreksi" : ""];
   function pola(w) {
-    const hk = H.hk.slice(-60), orang = H.daftar, kiri = Math.min(210, w * .32), rh = 26, atas = 26, lb = (w - kiri) / hk.length, isi = [], peta = new Map(H.semua.map(r => [r.nik + r.tanggal, r])); let lalu = "";
+    const hk = H.hk.slice(w < 560 ? -30 : -60), orang = H.daftar, kiri = Math.min(210, w * .32), rh = 26, atas = 26, lb = (w - kiri) / hk.length, isi = [], peta = new Map(H.semua.map(r => [r.nik + r.tanggal, r])); let lalu = "";
     hk.forEach((t, i) => { const b = t.slice(0, 7); if (b === lalu) return; const x = kiri + i * lb; isi.push(teks(x, 15, lb * 60 < 420 ? bln(b) : blnP(b), "nl", "start")); if (lalu) isi.push(sv("line", { x1: x - 1, x2: x - 1, y1: atas - 4, y2: atas + orang.length * rh, class: "pisah" })); lalu = b; });
     orang.forEach((o, j) => { const y = atas + j * rh, n = Math.floor(kiri / 8.4); isi.push(teks(0, y + 18, o.nama.length > n ? o.nama.slice(0, n - 1) + "…" : o.nama, "nm", "start"));
       hk.forEach((t, i) => { const r = peta.get(o.nik + t), x = kiri + i * lb, tampak = r && !mati["p" + r.status], k = kotak(x, y + 3, Math.max(1, lb - Math.min(2, lb * .2)), rh - 6, tampak ? warna(r.status) : "var(--s-kosong)", Math.min(3, lb / 4)); if (r) beri(k, o.nama, [`${hari(t)} ${tgl(t)}: ${ketHari(r)[0]}`, ...ketHari(r).slice(1)]); isi.push(k); if (tampak && r.dikoreksi && lb >= 6) isi.push(sv("circle", { cx: x + lb / 2 - 1, cy: y + rh / 2, r: Math.min(2.6, lb / 4), class: "ttk" })); }); });
@@ -132,7 +132,7 @@
     const g = grafik(w => batang(w, { rows: rows(), maks: 100, skala: [0, 25, 50, 75, 100], satuan: "%", tinggi: 320, label: "Bagian hari kerja tim per status, tiap bulan" })), n = H.bulanan.map(b => b.orang);
     return bagian("tren", H.bulanan.length > 1 ? `Ketepatan waktu tertinggi di ${blnP(t.bulan_terbaik)} (${pct(t.pct_terbaik)}), terendah di ${blnP(t.bulan_terendah)} (${pct(t.pct_terendah)}), dan ${blnP(t.bulan_akhir)} ${pct(t.pct_akhir)}` : "Ketepatan waktu per bulan", [el("p", `Tiap batang adalah semua hari kerja anggota tim dalam sebulan, dan angka di atasnya persen tepat dan lengkap.${n[0] !== n.at(-1) ? ` Jumlah orang berubah dari ${n[0]} menjadi ${n.at(-1)}, jadi bandingkan bagiannya.` : ""}`), legenda(LEG, "b", () => g), g]);
   }
-  function polaHarian() { const g = grafik(pola, "gp"); return bagian("pola", "Hari demi hari dalam 60 hari kerja terakhir", [el("p", "Satu kotak satu hari kerja. Titik putih berarti hari itu pernah diajukan koreksi. Arahkan kursor atau ketuk kotak untuk melihat jam tapnya."), legenda(LEG, "p", () => g), el("div", [g], { className: "geser" })]); }
+  function polaHarian() { const g = grafik(pola, "gp"); return bagian("pola", "Hari demi hari, sampai 60 hari kerja terakhir", [el("p", "Satu kotak satu hari kerja. Titik putih berarti hari itu pernah diajukan koreksi. Arahkan kursor atau ketuk kotak untuk melihat jam tapnya."), legenda(LEG, "p", () => g), el("div", [g], { className: "geser" })]); }
   function koreksi() {
     const r = H.ringkas, a = H.alasan, maks = a[0]?.jumlah || 1, w = k => k === "lupa_absen" ? warna("tanpa_masuk") : /^(akun|aplikasi)/.test(k) ? warna("tanpa_pulang") : warna("tepat"), km = rapi(Math.max(1, ...H.koreksi_bulan.map(x => x.jumlah)));
     return bagian("koreksi", a.length ? `${num(r.koreksi)} koreksi absen, dan ${pct(a[0].pct)} di antaranya karena ${a[0].label.toLowerCase()}` : "Belum ada koreksi absen", !a.length ? [] : [el("div", [
@@ -169,12 +169,12 @@
       const rata = data.tim ? `, ${r.pct_tepat >= tim.pct_tepat ? "di atas" : "di bawah"} rata-rata tim (${pct(tim.pct_tepat)})` : "";
       isi.push(el("p", `${siapa} tepat waktu dan lengkap di ${pct(r.pct_tepat)} hari kerja sejak ${tgl(r.mulai)} ${tahun}${rata}. ${r.telat ? `Telat ${r.telat} hari, rata-rata ${r.rata_telat} menit${r.telat_30 ? `, ${r.telat_30} di antaranya dalam 30 hari kerja terakhir` : ""}.` : "Tidak pernah telat."}${r.koreksi ? ` Mengajukan ${r.koreksi} koreksi, ${r.koreksi_lupa} karena lupa tap.` : ""}`));
       const b = [[pct(r.pct_tepat), "Tepat dan lengkap"], [`${r.telat} hari`, "Telat"], [`${r.tak_lengkap} hari`, "Tap belum lengkap"], [`${r.tanpa_rekaman} hari`, "Tanpa rekaman"], [`${r.cuti} dan ${r.izin} hari`, "Cuti dan izin"], [`${jam(r.masuk_median)} dan ${jam(r.pulang_median)}`, "Masuk dan pulang biasanya"]]; if (!o.kepala) b.push([`${r.koreksi} kali`, "Koreksi"], [`${num(r.lembur_total)} jam`, "Lembur"]);
-      isi.push(el("dl", b.map(([n, t]) => el("div", [el("dt", t), el("dd", n)])), { className: "ab-angka" }));
+      isi.push(el("dl", b.map(([n, t]) => el("div", [el("dt", t), el("dd", n)])), { className: "ab-angka" + (b.length === 6 ? " enam" : "") }));
     } else isi.push(el("p", `Belum ada hari kerja yang tercatat di ${tahun}.`));
     isi.push(perlu.length ? el("div", [el("h3", `${sendiri ? "Perlu Anda ajukan" : "Belum diajukan"}, 30 hari kerja terakhir`), el("ul", perlu.map(x => el("li", [el("i", null, { css: { background: warna(x.status) } }), el("b", panjang(x.tanggal)), el("span", SL[x.status].toLowerCase())])), { className: "ab-perlu" }), sendiri ? el("p", [el("a", "Ajukan koreksi di LinovHR", { href: LINOV, target: "_blank", rel: "noopener noreferrer", className: "btn" })]) : null], { className: "ab-kel" }) : H.hk.length ? el("p", "30 hari kerja terakhir lengkap atau sudah diajukan.", { className: "ab-beres" }) : null);
     if (r) {
       const perBulan = [...new Set(H.harian.filter(x => x.nik === o.nik).map(x => x.bulan))].map(b => { const a = H.harian.filter(x => x.nik === o.nik && x.bulan === b && x.status !== "cuti" && x.status !== "izin"), v = a.length ? 100 * a.filter(x => x.status === "tepat").length / a.length : 0; return { bulan: b, atas: a.length ? String(Math.round(v)) : "", seg: [[v, warna(v < 80 ? "telat" : "tepat")]], ket: [blnP(b), [a.length ? `${pct(v)} dari ${a.length} hari kerja` : "Cuti atau izin sebulan penuh"]] }; });
-      isi.push(el("div", [el("div", [el("h3", `Setiap hari kerja ${tahun}`), el("div", [grafik(w => setahun(w, o.nik), "gt")], { className: "geser" }), ket(LEG.map(([, l, c]) => [l, c]))]), el("div", [el("h3", "Tepat dan lengkap per bulan"), grafik(w => batang(w, { rows: perBulan, maks: 100, skala: [0, 50, 100], satuan: "%", tinggi: 180, label: "Persen tepat dan lengkap per bulan" }))])], { className: "dua" }));
+      isi.push(el("div", [el("div", [el("h3", `Setiap hari kerja ${tahun}`), el("div", [grafik(w => setahun(w, o.nik), "gt")], { className: "geser" }), ket(LEG.map(([, l, c]) => [l, c]))]), el("div", [el("h3", "Tepat dan lengkap per bulan"), grafik(w => batang(w, { rows: perBulan, maks: 100, skala: [0, 50, 100], satuan: "%", tinggi: 180, label: "Persen tepat dan lengkap per bulan" }))])], { className: "dua satu-kolom" }));
     }
     isi.push(kalender(o)); return isi;
   }
@@ -256,7 +256,6 @@
     pasangTip(wadah());
   }
 
-  const rangka = () => el("div", [el("p", "Mengambil data absensi…", { data: { role: "status" } }), ...[1, 2, 3, 4, 5, 6].map(() => el("i"))], { className: "in ab-in ab-rangka" });
   const GALAT = { NIK_KOSONG: ["NIK Anda belum dihubungkan", "Minta pengelola portal menghubungkannya dari halaman Rekap absensi."], LINOV: ["LinovHR belum bisa dihubungi", "Coba lagi beberapa menit lagi."], LINOV_TOKEN: ["Akses ke LinovHR perlu diperbarui", "Pengelola perlu membuka LinovHR di Chrome, lalu menekan bookmark Token LinovHR."], BATAS: ["Terlalu sering dimuat", "Coba lagi satu jam lagi."] };
   const ambil = () => sedang ||= Akses.minta("absensi", {}).then(d => { const baru = !data || d.waktu !== data.waktu || d.tertunda !== data.tertunda; data = d; waktuMuat = Date.now(); return baru; }).finally(() => { sedang = null; });
 
@@ -264,14 +263,13 @@
     const ini = ++giliran; terbuka = true;
     // Yang sudah ada di tab langsung tampil, lalu diperbarui di belakang layar.
     if (data) { gambar(); if (Date.now() - waktuMuat < 6e5) return; }
-    else { $("#absensi-alat").replaceChildren(); $("#absensi-info").replaceChildren(); wadah().replaceChildren(rangka()); }
     const ada = Boolean(data);
     try { const baru = await ambil(); if (ini === giliran && terbuka && (baru || !ada)) gambar(); }
     catch (e) {
       if (ini !== giliran || ada) return console.error(e);
       if (!GALAT[e.message] && /^(TIDAK_|LOGIN)/.test(e.message)) { wadah().replaceChildren(); throw e; }
       console.error(e); const [j, t] = GALAT[e.message] || ["Data absensi belum bisa dimuat", "Periksa koneksi, lalu coba lagi."];
-      wadah().replaceChildren(el("div", [el("div", [el("h3", j), el("p", t), tombol("Coba lagi", muat, "btn")], { className: "pesan", data: { role: "alert" } })], { className: "in ab-in" }));
+      wadah().replaceChildren(el("div", [el("div", [el("h3", j), el("p", t), tombol("Coba lagi", b => { b.disabled = true; b.textContent = "Memuat…"; muat(); }, "btn")], { className: "pesan", data: { role: "alert" } })], { className: "in ab-in" }));
     }
   }
   // siapkan: dipanggil begitu izinnya diketahui, supaya data sudah ada saat menunya dibuka.
