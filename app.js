@@ -1,7 +1,7 @@
 (() => {
   // Sesaat setelah versi baru tayang, browser bisa memakai halaman lama dari simpanannya bersama skrip baru.
   // Kalau nomornya berbeda, halaman diambil ulang satu kali. Samakan RILIS dengan ?v= di index.html.
-  const RILIS = "20270102w";
+  const RILIS = "20270102x";
   if (!(document.currentScript?.src || "").endsWith("?v=" + RILIS) && sessionStorage.getItem("portal-rilis") !== RILIS) {
     sessionStorage.setItem("portal-rilis", RILIS);
     location.reload();
@@ -56,6 +56,7 @@
     pekerjaan: "M4 5h9v4H4zM8 10.500h9v4H8zM12 16h8v4h-8z",
     gambar: "M4 20 20 4v16zM10 17h7v-7M4 20h16",
     "data-halte": "M3 8h18M5 8l2-3h10l2 3M6 8v11M18 8v11M3 19h18M9 12h6v7M9 12v7",
+    link: "M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1",
     lain: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"
   };
   const ikon = nama => { const d = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(d.namespaceURI, "path"); d.setAttribute("viewBox", "0 0 24 24"); d.setAttribute("aria-hidden", "true"); p.setAttribute("d", IKON[nama] || IKON.lain); d.append(p); const i = el("i", "", "ikon"); i.append(d); return i; };

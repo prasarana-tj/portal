@@ -42,7 +42,7 @@ window.Beranda = (() => {
   const LAPIS = {
     suara: { nama: "Keluhan", nilai: h => h.akun, warna: () => "jalan", teks: h => `${des(h.akun)} akun minta diperbaiki`, pendek: h => des(h.akun) + " akun", judul: "Paling banyak diminta diperbaiki", ket: d => "Makin besar lingkarannya, makin banyak akun." + (d.sampai ? ` Data sampai ${d.sampai}.` : "") },
     kerja: { nama: "Pekerjaan", nilai: h => h.kerja.length, rata: true, warna: h => WARNA[h.kerja[0].s], teks: h => h.kerja.length > 1 ? `${h.kerja.length} pekerjaan, ${h.kerja[0].st.toLowerCase()}` : h.kerja[0].n + ", " + h.kerja[0].st.toLowerCase(), pendek: h => h.kerja[0].st, urut: (a, b) => URUT.indexOf(a.kerja[0].s) - URUT.indexOf(b.kerja[0].s) || b.kerja.length - a.kerja.length, judul: "Halte dengan pekerjaan 2027", ket: () => "Hanya pekerjaan yang menyebut nama haltenya." },
-    luas: { nama: "Luas", nilai: h => h.luas, warna: () => "beres", teks: h => h.luas ? `Luas ${des(h.luas, 0)} m²` : "Luas belum dicatat", pendek: h => des(h.luas, 0) + " m²", judul: "Halte paling luas", ket: () => "Makin besar lingkarannya, makin luas haltenya." }
+    luas: { nama: "Luas", nilai: h => h.luas, warna: () => "jalan", teks: h => h.luas ? `Luas ${des(h.luas, 0)} m²` : "Luas belum dicatat", pendek: h => des(h.luas, 0) + " m²", judul: "Halte paling luas", ket: () => "Makin besar lingkarannya, makin luas haltenya." }
   };
 
   function peta(w) {
@@ -66,7 +66,7 @@ window.Beranda = (() => {
       s.addEventListener("click", e => { const t = dekat(e), sama = t && t === pilih; sebut(t); if (sama && t) baca.querySelector("a").click(); });
       function gambar() {
         const l = LAPIS[lapis], maks = Math.max(...d.halte.map(l.nilai), 1); for (const b of alat.children) b.setAttribute("aria-pressed", String(b.dataset.l === lapis));
-        for (const t of titik) { const n = l.nilai(t.h); t.r = !n ? 0 : l.rata ? 6 : 3 + Math.sqrt(n / maks) * (lapis === "luas" ? 9 : 17); }
+        for (const t of titik) { const n = l.nilai(t.h); t.r = !n ? 0 : l.rata ? 6 : 2.500 + Math.sqrt(n / maks) * (lapis === "luas" ? 8 : 17); }
         gTitik.replaceChildren(...[...titik].sort((a, b) => b.r - a.r).sort((a, b) => Boolean(a.r) - Boolean(b.r)).map(t => svg("circle", { cx: t.p[0].toFixed(1), cy: t.p[1].toFixed(1), r: (t.r || 2.2).toFixed(1), class: t.r ? "isi w-" + l.warna(t.h) : "sepi" })));
         isi = d.halte.filter(l.nilai).sort(l.urut || ((a, b) => l.nilai(b) - l.nilai(a)));
         const puncak = l.nilai(isi[0] || {}) || 1;
