@@ -12,7 +12,7 @@
   const el = (tag, teks, kelas) => { const e = document.createElement(tag); if (teks) e.textContent = teks; if (kelas) e.className = kelas; return e; };
   const lihat = (id, nama = id) => { if (id !== "muat") Muat.tutup(); if (id === "publik") $("#nav").hidden = true; for (const s of document.querySelectorAll("[data-layar]")) s.hidden = s.dataset.layar !== id;
     // Footer bersama: nama halaman, dan tanggal data hanya di Voice of Halte.
-    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal", gambar: "Standar gambar kerja" }[nama] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
+    $("#kaki-nama").textContent = { halte: "Voice of Halte", kelola: "Akses portal", gambar: "Standar gambar kerja", pekerjaan: "Pekerjaan prasarana" }[nama] || "Portal Prasarana"; $("#kaki-data").hidden = id !== "halte" || !$("#kaki-data").textContent; };
   const pesan = (judul, isi) => { for (const p of document.querySelectorAll("[data-pesan]")) { p.hidden = !judul; p.children[0].textContent = judul || ""; p.children[1].textContent = isi || ""; p.children[2]?.remove(); } };
 
   const tautan = v => { const u = v && typeof v === "object" ? v.Url : v; try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch { return null; } };
@@ -23,6 +23,7 @@
     AKSES: ["Data belum bisa dibuka", "Portal belum diberi izin membaca SharePoint, atau akun Anda belum punya akses ke data ini. Hubungi pengelola portal."],
     TIDAK_ADA: ["Data portal tidak ditemukan", "Periksa alamat situs dan nama daftar SharePoint di config.js."],
     BELUM_ADA: ["Data Voice of Halte belum diisi", "Halaman ini akan terisi setelah datanya dimasukkan."],
+    PEKERJAAN_KOSONG: ["Data pekerjaan belum diisi", "Halaman ini akan terisi setelah datanya dimasukkan."],
     TIDAK_TERDAFTAR: ["Akun Anda belum terdaftar", "Kembali ke Beranda untuk meminta akses."],
     TIDAK_BOLEH: ["Anda belum punya akses ke dashboard ini", "Minta pengelola portal menambahkannya untuk akun Anda."],
     BUKAN_PENGELOLA: ["Halaman ini hanya untuk pengelola portal", "Kembali ke Beranda untuk membuka dashboard Anda."],
@@ -34,6 +35,7 @@
   // Dipakai selama daftar di SharePoint masih kosong atau belum bisa dibaca.
   const BAWAAN = [
     { izin: "halte", Title: "Voice of Halte", Keterangan: "Suara pelanggan tentang halte di media sosial", Tautan: location.origin + location.pathname + "?d=halte" },
+    { izin: "pekerjaan", Title: "Pekerjaan prasarana", Keterangan: "Jadwal proyek, capaian KPI, dan anggaran 2027", Tautan: location.origin + location.pathname + "?d=pekerjaan" },
     { ikon: "gambar", Title: "Standar gambar kerja", Keterangan: "Standar, templat AutoCAD, dan contoh gambar prasarana", Tautan: location.origin + location.pathname + "?d=gambar" },
     { izin: "timesheet", Title: "Timesheet magang", Keterangan: "Laporan harian pemagang dan tinjauan pembimbing", Tautan: "https://prasarana-tj.github.io/timesheet-maganghub/" }
   ];
@@ -45,6 +47,7 @@
     halte: "M4 5h16v11h-9l-4.500 4v-4H4zM8 9h8M8 12h5",
     timesheet: "M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2M9 2.5h6v3H9zM8.500 13l2.500 2.500 4.500-5",
     absensi: "M4 5.500h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4",
+    pekerjaan: "M4 5h9v4H4zM8 10.500h9v4H8zM12 16h8v4h-8z",
     gambar: "M4 20 20 4v16zM10 17h7v-7M4 20h16",
     lain: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"
   };
@@ -81,17 +84,17 @@
 
   const gagalData = e => { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."]));
     // Galat yang bisa hilang sendiri diberi tombol, Selama izin belum diketahui, halaman dimuat ulang.
-    if (!["IZIN", "TIDAK_ADA", "BELUM_ADA", "TIDAK_TERDAFTAR", "TIDAK_BOLEH", "BUKAN_PENGELOLA", "LOGIN", "SKRIP"].includes(e.message)) for (const p of document.querySelectorAll("[data-layar] .badan [data-pesan]")) { const b = el("button", "Coba lagi", "btn"); b.type = "button"; b.addEventListener("click", () => status ? arahkan() : location.reload()); p.append(b); }
+    if (!["IZIN", "TIDAK_ADA", "BELUM_ADA", "PEKERJAAN_KOSONG", "TIDAK_TERDAFTAR", "TIDAK_BOLEH", "BUKAN_PENGELOLA", "LOGIN", "SKRIP"].includes(e.message)) for (const p of document.querySelectorAll("[data-layar] .badan [data-pesan]")) { const b = el("button", "Coba lagi", "btn"); b.type = "button"; b.addEventListener("click", () => status ? arahkan() : location.reload()); p.append(b); }
     console.error(e);
   };
 
   // Alamat menentukan layar: ?d=halte membuka Voice of Halte, selain itu daftar dashboard.
   let giliran = 0;
   async function arahkan() {
-    const d = new URLSearchParams(location.search).get("d"), halte = d === "halte", kelola = d === "akses", gbr = d === "gambar", c = PORTAL_CONFIG.sharepoint, ini = ++giliran;
+    const d = new URLSearchParams(location.search).get("d"), halte = d === "halte", kelola = d === "akses", pekerjaan = d === "pekerjaan", gbr = d === "gambar", c = PORTAL_CONFIG.sharepoint, ini = ++giliran;
     pesan(); scrollTo(0, 0);
     if (status && !status.terdaftar) { $("#nav").hidden = true; document.body.classList.remove("di-halte"); lihat("publik"); return Akses.layarMinta(status, orang.email); }
-    const layar = halte ? "halte" : kelola ? "kelola" : gbr ? "gambar" : "dalam";
+    const layar = halte ? "halte" : kelola ? "kelola" : pekerjaan ? "pekerjaan" : gbr ? "gambar" : "dalam";
     const tunggu = () => { Muat.buka(layar); lihat("muat", layar); };
     for (const a of document.querySelectorAll("#nav a")) if ((new URL(a.href).searchParams.get("d") || "") === (d || "")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     // Kepala mengikuti halaman, seperti di Timesheet: judul halaman, lalu menunya sendiri.
@@ -110,6 +113,13 @@
     }
     // Isinya hanya tautan ke SharePoint, yang memeriksa sendiri siapa yang boleh membuka berkasnya.
     if (gbr) return status ? lihat("gambar") : tunggu();
+    if (pekerjaan) {
+      if (!status) return tunggu();
+      if (Pekerjaan.adaData()) lihat("pekerjaan"); else tunggu();
+      try { await Pekerjaan.buka(); } catch (e) { if (ini === giliran) gagalData(e.message === "BELUM_ADA" ? new Error("PEKERJAAN_KOSONG") : e); }
+      if (ini === giliran) lihat("pekerjaan");
+      return;
+    }
     if (!halte) {
       if (!status) return tunggu();
       lihat("dalam"); $("#daftar").hidden = false; gambar([]); if (!(c && c.daftar)) return;
@@ -138,7 +148,7 @@
     status = s; Masuk.tandai(Boolean(s.terdaftar && s.izin?.timesheet)); try { if (!s.terdaftar) localStorage.removeItem("portal-izin"); else localStorage.setItem("portal-izin", JSON.stringify({ milik: orang.tanda, s: { ...s, ajuan: 0 } })); } catch {}
     if (s.kelola) Akses.siapkanDaftar();
     if (orang.jenis === "kode") { orang.nama = s.nama; orang.email = s.email; tandaiAkun(); }
-    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-gambar").hidden = !s.terdaftar; $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
+    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-pekerjaan").hidden = !s.izin?.pekerjaan; if (s.izin?.pekerjaan) Pekerjaan.siapkan(); $("#nav-gambar").hidden = !s.terdaftar; $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
   }
   const jumlahAjuan = n => { $("#perlu").hidden = !n; $("#perlu span").textContent = `${n} permintaan akses menunggu`; $("#nav-akses").textContent = "Akses portal" + (n ? ` (${n})` : ""); };
 
@@ -164,7 +174,7 @@
        if (inti() !== awal && !document.body.classList.contains("di-halte") && !(new URLSearchParams(location.search).get("d") === "halte" && status.terdaftar)) await arahkan(); }
     catch (e) {
       if (e.message === "LOGIN" && orang.jenis === "kode") { Masuk.lupakanSesi(); location.replace(location.pathname); return; }
-      if (!status) { const d = new URLSearchParams(location.search).get("d"); if (d !== "halte") { lihat(d === "akses" ? "kelola" : d === "gambar" ? "gambar" : "dalam"); $("#daftar").hidden = true; gagalData(e); } }
+      if (!status) { const d = new URLSearchParams(location.search).get("d"); if (d !== "halte") { lihat(d === "akses" ? "kelola" : d === "pekerjaan" || d === "gambar" ? d : "dalam"); $("#daftar").hidden = true; gagalData(e); } }
     }
     await tampil;
   }
