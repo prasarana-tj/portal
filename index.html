@@ -10,27 +10,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=20270102v">
-<link rel="stylesheet" href="voh.css?v=20270102v">
-<link rel="stylesheet" href="voh-portal.css?v=20270102v">
-<link rel="stylesheet" href="absensi.css?v=20270102v">
-<link rel="stylesheet" href="pola.css?v=20270102v">
-<link rel="stylesheet" href="pekerjaan.css?v=20270102v">
-<link rel="stylesheet" href="tugas.css?v=20270102v">
-<link rel="stylesheet" href="datahalte.css?v=20270102v">
+<link rel="stylesheet" href="gaya.css?v=20270102x">
+<link rel="stylesheet" href="voh.css?v=20270102x">
+<link rel="stylesheet" href="voh-portal.css?v=20270102x">
+<link rel="stylesheet" href="absensi.css?v=20270102x">
+<link rel="stylesheet" href="pola.css?v=20270102x">
+<link rel="stylesheet" href="pekerjaan.css?v=20270102x">
+<link rel="stylesheet" href="tugas.css?v=20270102x">
+<link rel="stylesheet" href="datahalte.css?v=20270102x">
 <!-- defer: semua diunduh bersamaan, lalu dijalankan berurutan setelah halaman terbaca -->
 <script defer src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
-<script defer src="config.js?v=20270102v"></script>
-<script defer src="auth-m365.js?v=20270102v"></script>
-<script defer src="halte.js?v=20270102v"></script>
-<script defer src="akses.js?v=20270102v"></script>
-<script defer src="pola.js?v=20270102v"></script>
-<script defer src="pekerjaan.js?v=20270102v"></script>
-<script defer src="tugas.js?v=20270102v"></script>
-<script defer src="datahalte.js?v=20270102v"></script>
-<script defer src="absensi-hitung.js?v=20270102v"></script>
-<script defer src="absensi.js?v=20270102v"></script>
-<script defer src="app.js?v=20270102v"></script>
+<script defer src="config.js?v=20270102x"></script>
+<script defer src="auth-m365.js?v=20270102x"></script>
+<script defer src="halte.js?v=20270102x"></script>
+<script defer src="akses.js?v=20270102x"></script>
+<script defer src="pola.js?v=20270102x"></script>
+<script defer src="pekerjaan.js?v=20270102x"></script>
+<script defer src="tugas.js?v=20270102x"></script>
+<script defer src="datahalte.js?v=20270102x"></script>
+<script defer src="absensi-hitung.js?v=20270102x"></script>
+<script defer src="absensi.js?v=20270102x"></script>
+<script defer src="app.js?v=20270102x"></script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -135,22 +135,24 @@
     </div>
   </section>
   <section data-layar="kelola" hidden>
-    <div class="hero"><div class="in dua-sisi"><div><h1>Akses portal</h1><p class="lead">Atur siapa yang boleh membuka dashboard. Data pemagang diatur di <a id="ke-timesheet" href="https://prasarana-tj.github.io/timesheet-maganghub/" target="_blank" rel="noopener noreferrer">timesheet</a>.</p></div>
+    <div class="hero"><div class="in dua-sisi"><div><h1>Akses portal</h1><p class="lead">Atur siapa yang boleh membuka menu apa. Perubahan langsung berlaku. Data pemagang diatur di <a id="ke-timesheet" href="https://prasarana-tj.github.io/timesheet-maganghub/" target="_blank" rel="noopener noreferrer">timesheet</a>.</p></div>
       <button class="btn putih" id="tambah-buka" type="button" aria-haspopup="dialog"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500v11M2.500 8h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tambah orang</button></div></div>
     <div class="in badan">
       <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
       <div id="kelola-isi" hidden>
         <div class="tunda" id="tunda" role="status" hidden><p>Perubahan pembimbing belum sampai ke timesheet. Di sana masih berlaku daftar sebelumnya.</p><button class="btn g" id="tunda-ulang" type="button">Kirim ulang</button></div>
-        <h2 id="ajuan-judul">Permintaan akses</h2><div id="ajuan"></div>
-        <div class="judul"><div><h2 id="orang-judul">Punya akses</h2><p class="mut">Perubahan langsung tersimpan dan langsung berlaku.</p></div><label class="cari"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.500" fill="none" stroke="currentColor" stroke-width="1.600"/><path d="m10.500 10.500 3.500 3.500" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/></svg><input id="orang-cari" type="search" placeholder="Cari nama, email, atau divisi" aria-label="Cari orang" autocomplete="off" spellcheck="false"></label></div>
-        <div class="kartu daftar-orang"><div class="orang kop" id="orang-kop" aria-hidden="true"></div><div id="orang"></div></div>
+        <div id="ajuan-bagian" hidden><h2 id="ajuan-judul">Permintaan akses</h2><div class="kartu" id="ajuan"></div></div>
+        <div class="judul"><div class="pilah" id="pilah" role="group" aria-label="Cara melihat izin"><button type="button" data-sisi="orang" aria-pressed="true">Per orang <span id="orang-jumlah"></span></button><button type="button" data-sisi="menu" aria-pressed="false">Per menu <span id="menu-jumlah"></span></button></div><label class="cari"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.500" fill="none" stroke="currentColor" stroke-width="1.600"/><path d="m10.500 10.500 3.500 3.500" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/></svg><input id="orang-cari" type="search" placeholder="Cari nama, email, atau divisi" aria-label="Cari orang" autocomplete="off" spellcheck="false"></label></div>
+        <div class="kartu daftar-orang" id="orang-bagian"><div class="orang kop" id="orang-kop"></div><div id="orang"></div></div>
+        <div id="menu-bagian" hidden><div id="menu"></div></div>
       </div>
       <div id="kelola-kabar"><p role="status"></p><button type="button" class="teks" id="kabar-urung" hidden>Urungkan</button></div>
-      <dialog class="tambah" id="tambah" aria-labelledby="tambah-judul">
-        <form class="form" id="tambah-form" novalidate><div class="dialog-kop"><h2 id="tambah-judul">Tambah orang</h2><button type="button" id="tambah-batal" class="tutup" aria-label="Tutup"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.500 3.500 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg></button></div>
-          <div class="isian"><label>Nama lengkap<input name="nama" maxlength="80" autocomplete="off"></label><label>Divisi (boleh kosong)<input name="divisi" maxlength="80" autocomplete="off"></label><label>Email kantor<input name="email" type="email" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nama@transjakarta.co.id"></label><label>Login Microsoft 365, kalau berbeda<input name="akun" type="email" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nomorpegawai@transjakarta.co.id" aria-describedby="akun-ket"></label></div>
+      <dialog class="panel" id="panel" aria-labelledby="panel-judul"><div class="dialog-kop"><h2 id="panel-judul" tabindex="-1"></h2><button type="button" id="panel-tutup" class="tutup" aria-label="Tutup"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.500 3.500 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg></button></div><div id="panel-isi"></div><div id="panel-kaki"></div></dialog>
+      <dialog class="panel tambah" id="tambah" aria-labelledby="tambah-judul">
+        <form id="tambah-form" novalidate><div class="dialog-kop"><h2 id="tambah-judul">Tambah orang</h2><button type="button" id="tambah-batal" class="tutup" aria-label="Tutup"><svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.500 3.500 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg></button></div>
+          <div class="panel-isi form"><div class="isian"><label>Nama lengkap<input name="nama" maxlength="80" autocomplete="off"></label><label>Divisi (boleh kosong)<input name="divisi" maxlength="80" autocomplete="off"></label><label>Email kantor<input name="email" type="email" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nama@transjakarta.co.id"></label><label>Login Microsoft 365, kalau berbeda<input name="akun" type="email" maxlength="120" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nomorpegawai@transjakarta.co.id" aria-describedby="akun-ket"></label></div>
           <p class="mut ket" id="akun-ket">Kosongkan login Microsoft 365 kalau sama, belum tahu, atau orangnya hanya memakai Zimbra.</p>
-          <fieldset><legend>Boleh membuka</legend><div data-izin></div></fieldset><p class="galat" role="alert"></p><button class="btn" type="submit" data-tunggu="Menambahkan…">Tambahkan</button></form></dialog>
+          <fieldset><legend>Boleh membuka</legend><div data-izin></div></fieldset></div><div class="panel-kaki"><p class="galat" role="alert"></p><button class="btn" type="submit" data-tunggu="Menambahkan…">Tambahkan</button></div></form></dialog>
     </div>
   </section>
   <section data-layar="datahalte" hidden>
@@ -181,7 +183,7 @@
   </section>
 </main>
 <p id="tugas-kabar" role="status"></p><dialog class="tambah" id="tugas-form" aria-label="Tugas"></dialog>
-<footer class="kaki-situs"><div class="in"><b id="kaki-nama">Portal Prasarana</b><span class="ver">Versi 1.15 · 2 Januari 2027</span><span id="kaki-data" hidden></span><span class="dep">Departemen Pengembangan Prasarana, Transjakarta</span></div></footer>
-<script src="muat.js?v=20270102v"></script>
+<footer class="kaki-situs"><div class="in"><b id="kaki-nama">Portal Prasarana</b><span class="ver">Versi 1.16 · 2 Januari 2027</span><span id="kaki-data" hidden></span><span class="dep">Departemen Pengembangan Prasarana, Transjakarta</span></div></footer>
+<script src="muat.js?v=20270102x"></script>
 </body>
 </html>

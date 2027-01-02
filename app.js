@@ -1,7 +1,7 @@
 (() => {
   // Sesaat setelah versi baru tayang, browser bisa memakai halaman lama dari simpanannya bersama skrip baru.
   // Kalau nomornya berbeda, halaman diambil ulang satu kali. Samakan RILIS dengan ?v= di index.html.
-  const RILIS = "20270102v";
+  const RILIS = "20270102x";
   if (!(document.currentScript?.src || "").endsWith("?v=" + RILIS) && sessionStorage.getItem("portal-rilis") !== RILIS) {
     sessionStorage.setItem("portal-rilis", RILIS);
     location.reload();
@@ -86,7 +86,7 @@
       if (!status) return tunggu();
       // Daftar dari kunjungan sebelumnya di tab ini langsung tampil, lalu dicocokkan lagi dengan script.
       if (Akses.adaDaftar()) { lihat("kelola"); $("#kelola-isi").hidden = false; } else tunggu();
-      try { await Akses.layarKelola(status); $("#kelola-isi").hidden = false; } catch (e) { if (ini === giliran) { $("#kelola-isi").hidden = true; gagalData(e); } }
+      try { await Akses.layarKelola(status, BAWAAN.filter(b => !b.izin).map(b => b.Title)); $("#kelola-isi").hidden = false; } catch (e) { if (ini === giliran) { $("#kelola-isi").hidden = true; gagalData(e); } }
       if (ini === giliran) lihat("kelola");
       return;
     }
