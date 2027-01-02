@@ -162,8 +162,12 @@
       $("#kabar-urung").addEventListener("click", () => urung?.());
       $("#tunda-ulang").addEventListener("click", async e => { e.target.disabled = true; const r = await coba(() => minta("sinkron"), ""); if (r) kabar(r.timesheet === "ok" ? "Timesheet sudah menerima daftar terbaru." : "Timesheet masih belum bisa dihubungi. Coba lagi nanti.", r.timesheet !== "ok"); e.target.disabled = false; });
     }
-    await muat();
+    // Daftar yang sudah disiapkan sejak login dipakai langsung. Kalau sudah ada di layar, pembaruan yang gagal cukup dikabarkan.
+    try { await (siapan || muat()); } catch (e) { if (!daftar || e.message === "BUKAN_PENGELOLA") throw e; console.error(e); kabar(kata(e), true); }
   }
+  // Untuk pengelola: daftar orang diambil di belakang layar begitu login dikenali. Hanya disimpan di memori tab ini.
+  let siapan = null;
+  function siapkanDaftar() { if (!daftar && !siapan) { siapan = muat().finally(() => { siapan = null; }); siapan.catch(() => {}); } }
   function saring() {
     const q = $("#orang-cari").value.trim().toLowerCase(); let n = 0;
     for (const b of $("#orang").querySelectorAll(".orang")) { b.hidden = !b.dataset.cari.includes(q); if (!b.hidden) n++; }
@@ -224,5 +228,5 @@
     });
   }
 
-  window.Akses = { minta, buka, tunggu, siapkanPublik, layarMinta, layarKelola, adaDaftar: () => Boolean(daftar), tautanTimesheet, saatAjuanBerubah: f => { berubah = f; }, saya: () => minta("saya") };
+  window.Akses = { minta, buka, tunggu, siapkanPublik, layarMinta, layarKelola, siapkanDaftar, adaDaftar: () => Boolean(daftar), tautanTimesheet, saatAjuanBerubah: f => { berubah = f; }, saya: () => minta("saya") };
 })();

@@ -59,7 +59,7 @@
     pesan(); scrollTo(0, 0);
     if (status && !status.terdaftar) { $("#nav").hidden = true; document.body.classList.remove("di-halte"); lihat("publik"); return Akses.layarMinta(status, orang.email); }
     const layar = halte ? "halte" : kelola ? "kelola" : "dalam";
-    const tunggu = tahap => { Muat.buka(layar, tahap); lihat("muat", layar); };
+    const tunggu = () => { Muat.buka(layar); lihat("muat", layar); };
     for (const a of document.querySelectorAll("#nav a")) if ((new URL(a.href).searchParams.get("d") || "") === (d || "")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     // Kepala mengikuti halaman, seperti di Timesheet: judul halaman, lalu menunya sendiri.
     $("#judul").textContent = halte ? "Voice of Halte" : "Departemen Pengembangan Prasarana";
@@ -68,24 +68,24 @@
     $("#halte-info").hidden = false;
     document.body.classList.remove("di-halte");
     if (kelola) {
-      if (!status) return tunggu(1);
+      if (!status) return tunggu();
       // Daftar dari kunjungan sebelumnya di tab ini langsung tampil, lalu dicocokkan lagi dengan script.
-      if (Akses.adaDaftar()) lihat("kelola"); else tunggu(2);
+      if (Akses.adaDaftar()) { lihat("kelola"); $("#kelola-isi").hidden = false; } else tunggu();
       try { await Akses.layarKelola(status); $("#kelola-isi").hidden = false; } catch (e) { if (ini === giliran) { $("#kelola-isi").hidden = true; gagalData(e); } }
       if (ini === giliran) lihat("kelola");
       return;
     }
     if (!halte) {
-      if (!status) return tunggu(1);
+      if (!status) return tunggu();
       lihat("dalam"); $("#daftar").hidden = false; gambar([]); if (!(c && c.daftar)) return;
       try { const b = await Masuk.baris(c.daftar); if (ini === giliran) gambar(b); } catch (e) { if (ini === giliran) gagalData(e); }
       return;
     }
     if (!PORTAL_CONFIG.skrip && !(c && c.halte)) { lihat("halte"); return pesan("Login berhasil", "Data dashboard belum disambungkan."); }
-    if (Halte.terbuka()) lihat("halte"); else tunggu(1);
+    if (Halte.terbuka()) lihat("halte"); else tunggu();
     try {
       // Data sudah datang: beri layar menunggu satu kesempatan tampil sebelum peta dan grafik digambar.
-      await Halte.buka(PORTAL_CONFIG, async () => { if (ini !== giliran) return; Muat.tahap(2); await new Promise(f => setTimeout(f, 60)); if (ini === giliran) lihat("halte"); });
+      await Halte.buka(PORTAL_CONFIG, async () => { if (ini !== giliran) return; await new Promise(f => setTimeout(f, 60)); if (ini === giliran) lihat("halte"); });
       if (ini === giliran) { $("#halte-info").hidden = true; document.body.classList.add("di-halte"); }
     } catch (e) { if (ini === giliran) { lihat("halte"); gagalData(e); } }
   }
@@ -96,10 +96,12 @@
     $("#akun summary").setAttribute("aria-label", "Akun " + orang.nama);
   }
 
-  // Izin dari kunjungan terakhir di tab ini dipakai dulu supaya beranda langsung tampil, lalu dicocokkan dengan script.
+  // Izin dari kunjungan terakhir di browser ini dipakai dulu supaya beranda langsung tampil, lalu dicocokkan dengan script.
+  // Ini hanya menentukan menu yang digambar. Data tetap diperiksa script setiap kali diminta, dan izinnya dihapus saat keluar.
   let tertaut = false;
   function terimaStatus(s) {
-    status = s; Masuk.tandai(Boolean(s.terdaftar && s.izin?.timesheet)); if (!s.terdaftar) sessionStorage.removeItem("portal-izin"); else sessionStorage.setItem("portal-izin", JSON.stringify({ milik: orang.email, s }));
+    status = s; Masuk.tandai(Boolean(s.terdaftar && s.izin?.timesheet)); try { if (!s.terdaftar) localStorage.removeItem("portal-izin"); else localStorage.setItem("portal-izin", JSON.stringify({ milik: orang.tanda, s: { ...s, ajuan: 0 } })); } catch {}
+    if (s.kelola) Akses.siapkanDaftar();
     if (orang.jenis === "kode") { orang.nama = s.nama; orang.email = s.email; tandaiAkun(); }
     $("#nav-halte").hidden = !s.izin?.halte; $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
   }
@@ -119,12 +121,12 @@
     addEventListener("popstate", arahkan);
     for (const n of document.querySelectorAll("#nav a, #ke-beranda")) n.addEventListener("click", buka(n.href));
     Halte.siapkanData(PORTAL_CONFIG);
-    try { const v = JSON.parse(sessionStorage.getItem("portal-izin")); if (v && orang.jenis === "365" && v.milik === orang.email) terimaStatus(v.s); } catch {}
-    const awal = JSON.stringify(status), tampil = arahkan();
+    try { const v = JSON.parse(localStorage.getItem("portal-izin")); if (v && orang.tanda && v.milik === orang.tanda) terimaStatus(v.s); } catch {}
+    const inti = () => JSON.stringify(status && [status.terdaftar, status.kelola, status.izin]), awal = inti(), tampil = arahkan();
     try { 
       // Tanpa script Google, izin dijaga oleh SharePoint sendiri.
       terimaStatus(PORTAL_CONFIG.skrip ? await Akses.saya() : { terdaftar: true, izin: { halte: true, timesheet: true } });
-       if (JSON.stringify(status) !== awal && !document.body.classList.contains("di-halte") && !(new URLSearchParams(location.search).get("d") === "halte" && status.terdaftar)) await arahkan(); }
+       if (inti() !== awal && !document.body.classList.contains("di-halte") && !(new URLSearchParams(location.search).get("d") === "halte" && status.terdaftar)) await arahkan(); }
     catch (e) {
       if (e.message === "LOGIN" && orang.jenis === "kode") { Masuk.lupakanSesi(); location.replace(location.pathname); return; }
       if (!status) { const d = new URLSearchParams(location.search).get("d"); if (d !== "halte") { lihat(d === "akses" ? "kelola" : "dalam"); $("#daftar").hidden = true; gagalData(e); } }
