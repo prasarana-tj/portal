@@ -10,9 +10,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=20270102d">
-<link rel="stylesheet" href="voh.css?v=20270102d">
-<link rel="stylesheet" href="voh-portal.css?v=20270102d">
+<link rel="stylesheet" href="gaya.css?v=20270102e">
+<link rel="stylesheet" href="voh.css?v=20270102e">
+<link rel="stylesheet" href="voh-portal.css?v=20270102e">
+<!-- defer: semua diunduh bersamaan, lalu dijalankan berurutan setelah halaman terbaca -->
+<script defer src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
+<script defer src="config.js?v=20270102e"></script>
+<script defer src="auth-m365.js?v=20270102e"></script>
+<script defer src="halte.js?v=20270102e"></script>
+<script defer src="akses.js?v=20270102e"></script>
+<script defer src="app.js?v=20270102e"></script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -126,12 +133,6 @@
   </section>
 </main>
 <footer class="kaki-situs"><div class="in"><b id="kaki-nama">Portal Prasarana</b><span class="ver">Versi 1.4 · 2 Januari 2027</span><span id="kaki-data" hidden></span><span class="dep">Departemen Pengembangan Prasarana, Transjakarta</span></div></footer>
-<script src="muat.js?v=20270102d"></script>
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
-<script src="config.js?v=20270102d"></script>
-<script src="auth-m365.js?v=20270102d"></script>
-<script src="halte.js?v=20270102d"></script>
-<script src="akses.js?v=20270102d"></script>
-<script src="app.js?v=20270102d"></script>
+<script src="muat.js?v=20270102e"></script>
 </body>
 </html>
