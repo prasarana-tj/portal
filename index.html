@@ -10,16 +10,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="gaya.css?v=20270102e">
-<link rel="stylesheet" href="voh.css?v=20270102e">
-<link rel="stylesheet" href="voh-portal.css?v=20270102e">
+<link rel="stylesheet" href="gaya.css?v=20270102f">
+<link rel="stylesheet" href="voh.css?v=20270102f">
+<link rel="stylesheet" href="voh-portal.css?v=20270102f">
 <!-- defer: semua diunduh bersamaan, lalu dijalankan berurutan setelah halaman terbaca -->
 <script defer src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@5.32.0/lib/msal-browser.min.js" integrity="sha384-svMC4aLo8P1zQHtFyKcQ7rod23UvqW5ouyLUAhD8+cxK4y7goieOjX6Mt9yOOCJH" crossorigin="anonymous"></script>
-<script defer src="config.js?v=20270102e"></script>
-<script defer src="auth-m365.js?v=20270102e"></script>
-<script defer src="halte.js?v=20270102e"></script>
-<script defer src="akses.js?v=20270102e"></script>
-<script defer src="app.js?v=20270102e"></script>
+<script defer src="config.js?v=20270102f"></script>
+<script defer src="auth-m365.js?v=20270102f"></script>
+<script defer src="halte.js?v=20270102f"></script>
+<script defer src="akses.js?v=20270102f"></script>
+<script defer src="app.js?v=20270102f"></script>
 </head>
 <body>
 <header class="top"><div class="in">
@@ -35,7 +35,7 @@
       <div role="status"><h1 id="muat-judul">Portal Prasarana</h1><p class="lead"><span id="muat-kata">Sedang dimuat…</span></p></div>
       <div class="trayek" aria-hidden="true"><div class="jalur"><div id="muat-bus"><svg viewBox="0 0 64 30"><path d="M3 2h53c3 0 4.500 1.500 5 4l1.500 9v7a2 2 0 0 1-2 2h-57a2 2 0 0 1-2-2V4a2 2 0 0 1 1.500-2z" fill="#fff"/><path d="M1.500 17h61v5a2 2 0 0 1-2 2h-57a2 2 0 0 1-2-2z" fill="#2A66C8"/><path d="M5 6h8v7H5zM15 6h8v7h-8zM25 6h8v7h-8zM35 6h8v7h-8zM46 6h9.500l1.300 9H46z" fill="#0B1B3A"/><g fill="#0B1B3A" stroke="#C3D3EC" stroke-width="2"><circle cx="15" cy="24.500" r="4"/><circle cx="48" cy="24.500" r="4"/></g></svg></div></div></div>
     </div></div>
-    <div data-rangka="dalam" class="in badan rk" aria-hidden="true" hidden><div class="kartu"><div class="baris"><div><i style="--w:190px;--t:22px"></i><i style="--w:min(360px,90%)"></i></div></div><div class="baris"><div><i style="--w:190px;--t:22px"></i><i style="--w:min(360px,90%)"></i></div></div></div></div>
+    <div data-rangka="dalam" class="in badan rk" aria-hidden="true" hidden><div class="dash"><div class="kartu menu utama"><i class="ikon"></i><div><i style="--w:170px;--t:22px"></i><i style="--w:min(300px,90%)"></i></div><div class="cuplikan"><p><i style="--w:220px"></i></p><ol><li class=tunggu></li><li class=tunggu></li><li class=tunggu></li><li class=tunggu></li></ol></div></div><div class="lain"><div class="kartu menu"><i class="ikon"></i><div><i style="--w:170px;--t:22px"></i><i style="--w:min(300px,90%)"></i></div></div></div></div></div>
     <div data-rangka="kelola" class="in badan rk" aria-hidden="true" hidden><i style="--w:210px;--t:26px"></i><div class="kartu"><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div><div class="orang"><div class="siapa"><i class="bulat"></i><div><i style="--w:170px;--t:19px"></i><i style="--w:min(250px,90%)"></i></div></div><div class="izin"><i></i><i></i><i></i></div></div></div></div>
     <div data-rangka="halte" class="rk" aria-hidden="true" hidden>
       <div class="in rk-a"><i style="--w:min(420px,80%);--t:28px"></i><i style="--t:72px"></i><i style="--w:55%"></i></div>
@@ -98,12 +98,12 @@
     </div>
   </div></section>
   <section data-layar="dalam" hidden>
-    <div class="hero"><div class="in">
-      <h1>Dashboard prasarana</h1>
+    <div class="hero"><div class="in dua-sisi">
+      <h1>Dashboard prasarana</h1><a id="perlu" href="./?d=akses" hidden><span></span> ›</a>
     </div></div>
     <div class="in badan">
       <div class="pesan" data-pesan role="status" hidden><h3></h3><p></p></div>
-      <div class="kartu dash" id="daftar"></div>
+      <div class="dash" id="daftar"></div>
     </div>
   </section>
   <section data-layar="kelola" hidden>
@@ -132,7 +132,7 @@
     <div id="halte-isi"></div>
   </section>
 </main>
-<footer class="kaki-situs"><div class="in"><b id="kaki-nama">Portal Prasarana</b><span class="ver">Versi 1.4 · 2 Januari 2027</span><span id="kaki-data" hidden></span><span class="dep">Departemen Pengembangan Prasarana, Transjakarta</span></div></footer>
-<script src="muat.js?v=20270102e"></script>
+<footer class="kaki-situs"><div class="in"><b id="kaki-nama">Portal Prasarana</b><span class="ver">Versi 1.5 · 2 Januari 2027</span><span id="kaki-data" hidden></span><span class="dep">Departemen Pengembangan Prasarana, Transjakarta</span></div></footer>
+<script src="muat.js?v=20270102f"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 (() => {
   // Sesaat setelah versi baru tayang, browser bisa memakai halaman lama dari simpanannya bersama skrip baru.
   // Kalau nomornya berbeda, halaman diambil ulang satu kali. Samakan RILIS dengan ?v= di index.html.
-  const RILIS = "20270102e";
+  const RILIS = "20270102f";
   if (!(document.currentScript?.src || "").endsWith("?v=" + RILIS) && sessionStorage.getItem("portal-rilis") !== RILIS) {
     sessionStorage.setItem("portal-rilis", RILIS);
     location.reload();
@@ -39,19 +39,43 @@
   let orang = null, status = null;
   const buka = u => e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, "", u); arahkan(); };
 
+  // Ikon garis per dashboard. Menu baru cukup menambah `ikon` di BAWAAN dan gambarnya di sini.
+  const IKON = {
+    halte: "M4 5h16v11h-9l-4.500 4v-4H4zM8 9h8M8 12h5",
+    timesheet: "M8 4H6a1 1 0 0 0-1 1v15a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1h-2M9 2.5h6v3H9zM8.500 13l2.500 2.500 4.500-5",
+    absensi: "M4 5.500h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4",
+    gambar: "M4 20 20 4v16zM10 17h7v-7M4 20h16",
+    lain: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"
+  };
+  const ikon = nama => { const d = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(d.namespaceURI, "path"); d.setAttribute("viewBox", "0 0 24 24"); d.setAttribute("aria-hidden", "true"); p.setAttribute("d", IKON[nama] || IKON.lain); d.append(p); const i = el("i", "", "ikon"); i.append(d); return i; };
+
   function gambar(baris) {
     const w = $("#daftar"); w.replaceChildren();
     const urut = [...(baris.length ? baris : BAWAAN)].filter(b => !b.izin || status?.izin[b.izin]).sort((a, b) => (a.Urutan ?? 99) - (b.Urutan ?? 99));
-    if (!urut.length) w.append(el("p", "Belum ada dashboard untuk akun Anda. Hubungi pengelola portal.", "kosong"));
+    if (!urut.length) { w.append(el("p", "Belum ada dashboard untuk akun Anda. Hubungi pengelola portal.", "kosong kartu")); return; }
+    const lain = el("div", "", "lain");
     for (const b of urut) {
-      const u = tautan(b.Tautan), k = el(u ? "a" : "div", "", "baris"), dalamPortal = u && u.startsWith(location.origin + location.pathname);
+      const u = tautan(b.Tautan), k = el(u ? "a" : "div", "", "kartu menu"), dalamPortal = u && u.startsWith(location.origin + location.pathname);
       if (u) k.href = u;
       if (dalamPortal) k.addEventListener("click", buka(u)); else if (u) { k.target = "_blank"; k.rel = "noopener noreferrer"; if (b.izin === "timesheet") Akses.tautanTimesheet(k, orang); }
-      const kiri = el("div"), kanan = el("div", "", "isi");
-      kiri.append(el("h2", b.Title), el("p", b.Keterangan)); kanan.append(el("span", b.Kondisi), el("p", tanggal(b.DataPer)));
-      k.append(kiri, kanan); if (u) k.append(el("span", dalamPortal ? "›" : "↗", "panah"));
-      w.append(k);
+      const isi = el("div"), judul = el("h2", b.Title); isi.append(judul, el("p", b.Keterangan));
+      if (u && !dalamPortal) judul.append(el("span", " (terbuka di tab baru)", "baca"));
+      const ket = [b.Kondisi, tanggal(b.DataPer)].filter(Boolean).join(" · "); if (ket) isi.append(el("p", ket, "ket"));
+      k.append(ikon(b.ikon || b.izin), isi); if (u) k.append(el("span", dalamPortal ? "›" : "↗", "panah"));
+      if (b.izin === "halte" && PORTAL_CONFIG.skrip) { k.classList.add("utama"); cuplikan(k); w.prepend(k); } else lain.append(k);
     }
+    if (lain.children.length) w.append(lain);
+  }
+
+  // Cuplikan Voice of Halte memakai data yang memang sudah diambil sejak login, jadi tidak menambah waktu tunggu.
+  function cuplikan(k) {
+    const c = el("div", "", "cuplikan"); c.append(el("p", "Halte yang paling banyak diminta diperbaiki"));
+    const tgl = el("p", "\u00a0", "ket"); k.querySelector(":scope > div").append(tgl);
+    const daftar = el("ol"); for (let i = 0; i < 4; i++) daftar.append(el("li", "", "tunggu")); c.append(daftar); k.append(c);
+    Halte.cuplikan(PORTAL_CONFIG).then(({ atas, sampai }) => {
+      daftar.replaceChildren(...atas.map(h => { const l = el("li"), b = el("i"); b.style.setProperty("--p", h.akun / atas[0].akun * 100 + "%"); l.append(el("span", h.nama), b, el("b", h.akun + " akun")); return l; }));
+      if (sampai) tgl.textContent = "Data sampai " + sampai; else tgl.remove();
+    }).catch(() => { c.remove(); tgl.remove(); });
   }
 
   const gagalData = e => { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."]));
@@ -113,7 +137,7 @@
     if (orang.jenis === "kode") { orang.nama = s.nama; orang.email = s.email; tandaiAkun(); }
     $("#nav-halte").hidden = !s.izin?.halte; $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
   }
-  const jumlahAjuan = n => { $("#nav-akses").textContent = "Akses portal" + (n ? ` (${n})` : ""); };
+  const jumlahAjuan = n => { $("#perlu").hidden = !n; $("#perlu span").textContent = `${n} permintaan akses menunggu`; $("#nav-akses").textContent = "Akses portal" + (n ? ` (${n})` : ""); };
 
   async function dalam() {
     tandaiAkun(); Akses.saatAjuanBerubah(jumlahAjuan);
@@ -127,7 +151,7 @@
       setTimeout(() => { salin.textContent = "Salin alamat login"; }, 2500);
     });
     addEventListener("popstate", arahkan);
-    for (const n of document.querySelectorAll("#nav a, #ke-beranda")) n.addEventListener("click", buka(n.href));
+    for (const n of document.querySelectorAll("#nav a, #ke-beranda, #perlu")) n.addEventListener("click", buka(n.href));
     Halte.siapkanData(PORTAL_CONFIG);
     try { const v = JSON.parse(localStorage.getItem("portal-izin")); if (v && orang.tanda && v.milik === orang.tanda) terimaStatus(v.s); } catch {}
     const inti = () => JSON.stringify(status && [status.terdaftar, status.kelola, status.izin]), awal = inti(), tampil = arahkan();

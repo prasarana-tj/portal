@@ -203,6 +203,12 @@
     siapkanAlat() { siapkanAlat().catch(() => {}); },
     siapkanData(c) { if (c.skrip) ambil(c).catch(() => {}); },
     terbuka: () => terpasang,
+    // Untuk Beranda: empat halte dengan akun netizen terbanyak, dan tanggal akhir datanya.
+    async cuplikan(c) {
+      const d = await ambil(c), atas = tabel(d.titik).map(t => ({ nama: t.titik, akun: Number(t.netizen) || 0 })).filter(t => t.akun).sort((a, b) => b.akun - a.akun).slice(0, 4);
+      if (!atas.length) throw new Error("DATA_RUSAK");
+      return { atas, sampai: (String(d.teks.badan).match(/sampai (\d{1,2} [A-Z][a-z]+ \d{4})/) || [])[1] || "" };
+    },
     async buka(c, saatData) {
       if (terpasang) return;
       const [umum] = await Promise.all([ambil(c), siapkanAlat()]);
