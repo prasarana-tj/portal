@@ -22,7 +22,7 @@ window.Kiriman = (() => {
     LOGIN: "Login perlu diperbarui. Muat ulang halaman, lalu masuk kembali.", TIDAK_TERDAFTAR: "Akun Anda belum terdaftar di portal.", TIDAK_ADA: "Data ini tidak ditemukan. Muat ulang halaman.", HAK: "Anda tidak punya hak untuk tindakan ini.",
     KODE_SALAH: "Kode tidak cocok atau sudah lewat waktunya. Periksa lagi, atau minta kode baru.", KODE_BATAS: "Terlalu banyak permintaan kode. Coba lagi 30 menit lagi.", SESI: "Waktu masuk Anda habis. Masuk kembali dengan kode baru.",
     KODE_PROYEK: "Kode proyek berbentuk TJ, dua angka tahun, tanda hubung, lalu tiga huruf. Contohnya TJ27-ABC.", KODE_DIPAKAI: "Kode proyek itu sudah dipakai.", ISIAN: "Ada isian yang belum lengkap.", EMAIL: "Ada alamat email yang belum benar.", KONTAK: "Isi paling sedikit satu orang penerima.", ALASAN: "Isi alasannya untuk butir wajib yang dilonggarkan.", TEMPEL: "Belum ada nomor lembar yang dikenali. Salin kolom nomor dan judul dari Excel.", BUTIR_DOBEL: "Butir tambahan itu sudah ada di daftar.", BUTIR_DIPAKAI: "Dokumen itu sudah pernah dikirim, jadi tidak bisa dihapus. Ubah menjadi tidak perlu.", PIC: "Pilih paling sedikit satu PIC.",
-    ISI_KIRIMAN: "Ada berkas yang belum sesuai, atau baru saja dikirim orang lain. Muat ulang halaman, lalu periksa lagi.", BELUM_LENGKAP: "Belum semuanya selesai. Periksa lagi yang masih kosong.", SUDAH: "Ini sudah selesai sebelumnya. Muat ulang halaman.", CATATAN: "Isi catatannya dulu.", BERUBAH: "Berkas di Google Drive tidak lagi sama dengan saat diterima, jadi tidak diunduh. Beri tahu pengelola portal.", SURAT: "Kode belum bisa dikirim. Coba lagi nanti.", UNGGAH: "Unggahan terputus. Tekan Kirim lagi untuk mengulang."
+    ISI_KIRIMAN: "Ada berkas yang belum sesuai, atau baru saja dikirim orang lain. Muat ulang halaman, lalu periksa lagi.", BELUM_LENGKAP: "Belum semuanya selesai. Periksa lagi yang masih kosong.", SUDAH: "Ini sudah selesai sebelumnya. Muat ulang halaman.", CATATAN: "Isi catatannya dulu.", BERUBAH: "Berkas di Google Drive tidak lagi sama dengan saat diterima, jadi tidak diunduh. Beri tahu pengelola portal.", SURAT: "Kode belum bisa dikirim. Coba lagi nanti.", UNDUH: "Unduhan terputus. Coba lagi.", UNGGAH: "Unggahan terputus. Tekan Kirim lagi untuk mengulang."
   };
   const kata = e => PESAN[e.message] || "Belum berhasil. Periksa koneksi, lalu coba lagi.";
 
@@ -46,11 +46,16 @@ window.Kiriman = (() => {
     await Promise.all([kerja(), kerja(), kerja()]);
   }
   /* ---------- unduh: berkas disusun kembali di browser ---------- */
+  // Sepotong 4 MB, empat sekaligus. Script Google menolak jawaban yang terlalu besar; ukurannya harus sama dengan BATAS.unduh di script.
+  const UNDUH = 4 * 1024 * 1024;
   async function ambil(berkas, aksi, maju) {
-    const isi = []; let dari = 0;
-    do { const r = await aksi({ berkas: berkas.id, dari }), d = atob(r.data), u = new Uint8Array(d.length); for (let i = 0; i < d.length; i++) u[i] = d.charCodeAt(i); isi.push(u); dari = r.lanjut; maju?.(dari ? dari / r.ukuran : 1); } while (dari);
-    return new Blob(isi, { type: /\.pdf$/i.test(berkas.simpan) ? "application/pdf" : "application/octet-stream" });
+    const isi = new Array(Math.ceil(berkas.ukuran / UNDUH)); let urut = 0, selesai = 0;
+    const potong = async (i, sisa = 2) => { try { return await aksi({ berkas: berkas.id, dari: i * UNDUH }); } catch (e) { if (!sisa || PESAN[e.message]) throw e; return potong(i, sisa - 1); } };
+    const kerja = async () => { for (let i; (i = urut++) < isi.length;) { const d = atob((await potong(i)).data), u = new Uint8Array(d.length); for (let j = 0; j < d.length; j++) u[j] = d.charCodeAt(j); isi[i] = new Blob([u]); maju?.(++selesai / isi.length); } };
+    await kerjaSama(kerja); const b = new Blob(isi, { type: /\.pdf$/i.test(berkas.simpan) ? "application/pdf" : "application/octet-stream" });
+    if (b.size !== berkas.ukuran) throw new Error("UNDUH"); return b;
   }
+  const kerjaSama = k => Promise.all([k(), k(), k(), k()]);
   function simpan(blob, nama) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nama; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
   const daftarBerkas = (daftar, aksi, lapor) => el("ul", daftar.map(b => {
     const t = tombol(b.simpan, "tr-unduh", async () => { t.disabled = true; try { simpan(await ambil(b, aksi, p => { ket.textContent = p < 1 ? `Mengunduh ${Math.round(p * 100)}%` : besar(b.ukuran); }), b.simpan); } catch (e) { lapor(kata(e)); } t.disabled = false; ket.textContent = besar(b.ukuran); }, "unduh"), ket = el("small", besar(b.ukuran)); return el("li", [t, ket]);
