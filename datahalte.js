@@ -31,6 +31,10 @@
     return d;
   }
   const ambil = () => janji ||= Akses.minta("dataHalte").then(async h => (data = lengkapi(await buka64(h.isi)))).catch(e => { janji = null; throw e; });
+  // Luas menurut Voice of Halte, hanya untuk yang punya izinnya. Dua angka ditulis berdampingan bila bedanya lebih dari 1 m².
+  let janjiLuas = null;
+  const ambilLuas = () => !izin.halte ? Promise.resolve() : janjiLuas ||= Promise.all([ambil(), Halte.luas(PORTAL_CONFIG)]).then(([d, l]) => { for (const h of d.halte) h.voh = [h.n, ...h.lain].map(n => l.get(n)).filter(Boolean).pop() || 0; }).catch(e => { janjiLuas = null; console.error(e); });
+  const beda = h => izin.halte && h.voh && Math.abs(h.voh - h.luas) > 1;
   const cariHalte = n => data.halte.find(h => [h.n, ...h.lain].some(x => rapi(x) === rapi(n)));
 
   // ---- daftar
@@ -67,7 +71,7 @@
       if (saring.s || saring.k || kata) hitung.append(" ", tombol("Hapus saringan", "teks", () => { Object.assign(saring, { s: "", q: "", k: "" }); q.value = ""; atur.querySelector("select").value = ""; isi(); }));
       wadah.replaceChildren(cocok.length ? el("ol", [el("li", ["Halte", "Luas", "Kategori", "Toilet", "Musala", "Pintu darurat"].map(t => el("span", t)), "dh-kepala", { "aria-hidden": "true" }), ...tampil.map(h => {
         const i = el("i"), sel = (judul, isi) => el("span", [el("em", judul), isi], "dh-sel"); i.style.width = h.luas / maks * 100 + "%";
-        const a = tautan([el("span", [el("b", h.n), ...lencana(h.k)], "dh-nama"), el("span", [el("b", h.luas ? m2(h.luas) : "Belum dicatat", h.luas ? "" : "mut"), el("span", i, "dh-bar")], "dh-luas"),
+        const a = tautan([el("span", [el("b", h.n), ...lencana(h.k)], "dh-nama"), el("span", [el("b", h.luas ? m2(h.luas) : "Belum dicatat", h.luas ? "" : "mut"), el("span", i, "dh-bar"), beda(h) ? el("small", `Voice of Halte: ${m2(h.voh)}`, "mut") : ""], "dh-luas"),
           sel("Kategori", el("span", h.kat.join(", ") || "Belum dicatat")), sel("Toilet", fasilitas(h.toilet, "Ada", "Tidak ada")), sel("Musala", el("span", h.musala == null ? "Belum dicatat" : h.musala ? "Ada" : "Tidak ada", h.musala == null ? "mut" : "")), sel("Pintu darurat", fasilitas(h.pintu, "Memenuhi 92 cm", "Belum memenuhi"))], alamat(h.n));
         a.addEventListener("click", () => { gulir = scrollY; dariDaftar = true; }, true);
         return el("li", a);
@@ -75,7 +79,7 @@
       if (cocok.length > tampil.length) wadah.append(tombol(`Tampilkan semua ${cocok.length} halte`, "btn g dh-semua", () => { saring.semua = true; isi(); }));
       if (kedaftar && wadah.getBoundingClientRect().top > innerHeight - 160) hitung.scrollIntoView({ block: "start" });
     }
-    isi();
+    isi(); ambilLuas().then(() => { if (wadah.isConnected && data.halte.some(beda)) isi(); });
     const per = new Date(data.per + "T00:00:00Z").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
     return [
       el("section", [el("h2", `${H.length} halte dengan total luas ${m2(jumlah(H, h => h.luas))}`), el("p", `Separuh halte luasnya di bawah ${m2(tengah)}. Pilih satu kotak untuk menyaring daftar.`, "mut"), angka], "pk-bg"),
@@ -104,7 +108,7 @@
     if (+t?.dinilai) kotak.push([`Negatif dari ${des(+t.dinilai)} komentar`, des(t.negatif / t.dinilai * 100) + "%"]);
     if (kotak.length) isi.push(el("dl", kotak.map(([a, b]) => el("div", [el("dt", a), el("dd", b)])), "kartu dh-fakta"));
     if (t?.status_halte || t?.catatan_halte) isi.push(el("p", [t.status_halte && el("b", t.status_halte + ". "), t.catatan_halte]));
-    if (+p?.luas && h.luas && Math.abs(p.luas - h.luas) > 1) isi.push(Math.abs(p.luas - h.utama) <= 1 ? el("p", `Kepadatan dihitung dari ${m2(+p.luas)}, tanpa lantai 2 dan bangunan lain di halte ini.`, "mut") : el("p", `Voice of Halte menghitung kepadatan dengan luas ${m2(+p.luas)}, berbeda dengan ${m2(h.luas)} di data halte ini. Angka kepadatannya perlu dihitung ulang setelah luasnya dipastikan.`, "dh-beda"));
+    if (+p?.luas && h.luas && Math.abs(p.luas - h.luas) > 1) isi.push(Math.abs(p.luas - h.utama) <= 1 ? el("p", `Kepadatan dihitung dari luas Voice of Halte, ${m2(+p.luas)}, tanpa lantai 2 dan bangunan lain di halte ini.`, "mut") : el("p", `Kepadatan dihitung dari luas Voice of Halte, ${m2(+p.luas)}, bukan ${m2(h.luas)} dari Master Data Halte.`, "mut"));
     if (d.laporan.length) isi.push(el("h3", `${d.laporan.length} laporan pelanggan`), el("ol", d.laporan.slice(0, 5).map(l => el("li", [el("span", [el("b", l.ringkas || l.tema), el("small", l.ringkas ? `${l.tema}, ${l.kanal}` : l.kanal)]), el("em", new Date(l.tanggal + "T00:00:00Z").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }))])), "kartu dh-ringkas"));
     if (!isi.length) isi.push(el("p", "Belum ada keluhan atau data pelanggan yang tercatat untuk halte ini.", "kartu kosong"));
     if (d.nama) isi.push(tautan("Lihat di Voice of Halte", "./?d=halte&h=" + encodeURIComponent(d.nama), "btn g"));
@@ -127,9 +131,12 @@
     const judul = el("h2", h.n, "", { tabIndex: -1 }), alat = el("div", [utama.xy && luar("Buka di peta", `https://www.google.com/maps/search/?api=1&query=${utama.xy.join(",")}`), ...abd.map((u, i) => luar("As-built drawing" + (abd.length > 1 ? ` ${i + 1}` : ""), u))], "dh-alat");
     const fakta = [["Luas", h.luas ? m2(h.luas) : "Belum dicatat"], ["Kapasitas", h.kap ? `${des(h.kap)} orang` : "Belum dicatat"], ["Bangunan halte", des(h.bangunan)], ["Toilet", h.toilet == null ? "Belum dicatat" : h.toilet ? `${des(jumlah(h.b, b => b.jt)) } unit` : "Tidak ada"], ["Musala", h.musala == null ? "Belum dicatat" : h.musala ? "Ada" : "Tidak ada"], ["Pintu darurat", h.pintu == null ? "Belum dicatat" : h.pintu ? "Memenuhi 92 cm" : "Belum memenuhi 92 cm"]];
     const blok = (nama, janji, susun) => { const w = el("div", el("p", "Sedang dimuat…", "mut"), "dh-blok"); janji.then(d => w.replaceChildren(...susun(d))).catch(e => { console.error(e); w.replaceChildren(el("p", "Bagian ini belum bisa dimuat. Coba muat ulang halaman.", "kartu kosong")); }); return el("section", [el("h2", nama), w], "pk-bg"); };
+    const kotak = el("dl", fakta.map(([a, b]) => el("div", [el("dt", a), el("dd", b, /^Belum memenuhi/.test(b) || a === "Toilet" && b === "Tidak ada" ? "dh-kurang" : "")])), "kartu dh-fakta");
+    const duaLuas = () => { if (!beda(h) || kotak.querySelector("small")) return; kotak.firstChild.append(el("dd", el("small", "Master Data Halte")), el("dd", m2(h.voh), "dh-dua"), el("dd", el("small", "Voice of Halte"))); };
+    duaLuas(); ambilLuas().then(duaLuas);
     return [
       el("section", [kembali, el("div", [judul, ...lencana(h.k)], "dh-judul"), el("p", [[tipe.length ? "Halte " + tipe.join(", ").toLowerCase() : "", h.kat.join(", ")].filter(Boolean).join(", "), utama.al ? ". " + utama.al : ""], "mut"), alat,
-        el("dl", fakta.map(([a, b]) => el("div", [el("dt", a), el("dd", b, /^Belum memenuhi/.test(b) || a === "Toilet" && b === "Tidak ada" ? "dh-kurang" : "")])), "kartu dh-fakta"),
+        kotak,
         h.luas ? el("p", kecil ? `Lebih luas dari ${des(kecil / ada.length * 100)}% halte lain.` : "Ini halte dengan luas terkecil.", "mut") : ""], "pk-bg"),
       izin.pekerjaan ? blok("Pekerjaan di halte ini", Pekerjaan.ringkas(), l => { const p = l.filter(x => sebut(x.n).has(h)); return p.length ? [el("ol", p.map(x => el("li", [el("span", [el("b", x.n), el("small", x.ket)]), el("em", x.st)])), "kartu dh-ringkas"), tautan("Buka Pekerjaan", "./?d=pekerjaan", "btn g")] : [el("p", "Tidak ada pekerjaan 2027 yang menyebut nama halte ini.", "kartu kosong")]; }) : "",
       izin.halte ? blok("Kata pelanggan", Halte.tentang(PORTAL_CONFIG, [h.n, ...h.lain]), d => suara(h, d)) : "",
@@ -148,6 +155,8 @@
     adaData: () => Boolean(data),
     async buka(i) { izin = i || {}; await ambil(); const h = gambar(); return () => { if (h) $("#datahalte-isi h2").focus({ preventScroll: true }); else if (dariDaftar) { dariDaftar = false; scrollTo(0, gulir); } }; },
     // Dipakai Voice of Halte: alamat profil untuk nama halte, atau null bila tidak ada.
+    // Luas menurut Master Data Halte bila berbeda dengan Voice of Halte.
+    async luasLain(n) { await ambilLuas(); const h = cariHalte(n); return h && h.luas && beda(h) ? m2(h.luas) : null; },
     async alamat(n) { await ambil(); const h = cariHalte(n); return h ? alamat(h.n) : null; }, ke
   };
 })();

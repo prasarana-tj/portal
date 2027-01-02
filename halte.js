@@ -130,6 +130,8 @@
     const a = document.createElement("a"); a.className = "ke-data"; a.href = u; a.textContent = "Luas, fasilitas, dan pekerjaannya";
     a.addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); DataHalte.ke(u); });
     h.after(a);
+    const lain = await DataHalte.luasLain(h.textContent).catch(() => null); if (!lain || !a.isConnected) return;
+    const p = document.createElement("p"); p.className = "luas-lain"; p.textContent = `Luas menurut Master Data Halte: ${lain}. Angka luas dan kepadatan di bawah memakai versi Voice of Halte.`; a.after(p);
   }
 
   let pengamat = null, terpasang = false;
@@ -219,6 +221,8 @@
       const titik = satu("titik"), prasarana = satu("prasarana");
       return { titik, prasarana, nama: (titik || prasarana)?.titik, laporan: isi("laporan").filter(r => nama.includes(r.halte)).sort((a, b) => b.tanggal.localeCompare(a.tanggal)) };
     },
+    // Luas per halte menurut Voice of Halte.
+    async luas(c) { const d = await ambil(c); return new Map((d.prasarana ? tabel(d.prasarana) : []).map(r => [r.titik, +r.luas || 0])); },
     // Membuka satu halte di peta, lewat kotak pencarian yang sama dengan yang dipakai orang.
     pilih(nama) {
       const w = document.querySelector("#halte-isi [data-draw=cari]"), i = w?.querySelector("input"); if (!i) return;
