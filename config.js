@@ -10,6 +10,9 @@ window.PORTAL_CONFIG = {
   // Voice of Halte: skrip Google yang memeriksa bukti login, lalu mengirim data ke akun yang terdaftar.
   skrip: "https://script.google.com/macros/s/AKfycbwpwqvjmowRMOGNDrIw9E0DXidaBZh-iiuc2OFwx_yHh95xax3KVpGKJm96JL_EhnE7/exec",
 
+  // URL Shortener: script Google tersendiri, dan alamat yang dibagikan. Ganti alamat di sini kalau pindah domain; link lama tetap berlaku.
+  link: { skrip: "https://script.google.com/macros/s/AKfycbzhdnl6RSgkGXwS9oNb9uo9fLIe9AvlponHQ3v20BLgRaq78-ZpMLN7Dii-JM9StF1QMg/exec", alamat: "https://prasarana-tj.github.io/s/", rilisQr: "1" },
+
   // Cadangan lewat SharePoint, menunggu izin baca dari TI. Untuk memakainya, kosongkan skrip di atas.
   // Isi daftar dengan "Portal" bila kartu di beranda diatur dari List SharePoint.
   sharepoint: {
