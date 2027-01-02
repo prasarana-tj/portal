@@ -10,7 +10,7 @@ window.Beranda = (() => {
       return [angka(h.akun, `akun meminta Halte ${h.nama} diperbaiki`), batang(atas.map(x => ({ nama: x.nama, n: x.akun, teks: x.akun + " akun" }))), sampai && "Data sampai " + sampai]; }]],
     pekerjaan: [
       ["pekerjaan", "&bagian=proyek", async () => { const { bagian } = await kerja(), n = s => bagian.find(b => b.kunci === s).n, c = n("cek");
-        return [c ? angka(c, `dari ${bagian.reduce((a, b) => a + b.n, 0)} pekerjaan perlu dipastikan karena tanggalnya sudah lewat`) : angka(n("jalan"), "pekerjaan sedang berjalan, tidak ada tanggal yang terlewat"), pita(bagian)]; }],
+        return [c ? angka(c, `dari ${bagian.reduce((a, b) => a + b.n, 0)} pekerjaan perlu dipastikan`) : angka(n("jalan"), "pekerjaan sedang berjalan, tidak ada tanggal yang terlewat"), pita(bagian)]; }],
       ["kpi", "&bagian=kpi", async () => { const { kpi } = await kerja();
         return [angka(des(kpi.nilai / kpi.bobot * 100, 0) + "%", `bobot KPI ${BULAN[kpi.bulan]} ${kpi.tahun} tercapai, yaitu ${des(kpi.nilai)} dari ${des(kpi.bobot)}`), kolom(kpi.isi, { atas: 100, sorot: kpi.bulan, teks: x => des(x, 0) }), "Persen dari bobot tiap bulan"]; }, "Capaian KPI"]],
     tugas: [["tugas", "", async () => { const t = await tugas(); return [angka(t.angka, t.teks), pita(t.bagian)]; }]]
