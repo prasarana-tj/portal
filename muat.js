@@ -5,7 +5,7 @@
   const $ = s => document.querySelector(s);
   const COR = ["#D62126","#2F489C","#FDCB1C","#512C62","#D46425","#1BAC47","#914900","#DD3393","#45A49E","#9B1F21","#312F92","#7ABF7C","#7A357B","#F58929"];
   for (const w of COR) { const i = document.createElement("i"); i.style.background = w; $("#strip").append(i); }
-  const HALAMAN = { dalam: "Dashboard prasarana", halte: "Voice of Halte", kelola: "Akses portal", absensi: "Rekap absensi", gambar: "Standar gambar kerja", pekerjaan: "Monitoring pekerjaan", link: "URL Shortener", tugas: "Tugas tim", datahalte: "Data halte", pintu: "Portal Prasarana" };
+  const HALAMAN = { dalam: "Dashboard prasarana", halte: "Voice of Halte", kelola: "Akses portal", absensi: "Rekap absensi", gambar: "Standar gambar kerja", pekerjaan: "Monitoring pekerjaan", link: "URL Shortener", transmital: "Transmital", tugas: "Tugas tim", datahalte: "Data halte", pintu: "Portal Prasarana" };
   let kini = "", jam = [];
   const tutup = () => { jam.forEach(clearTimeout); kini = ""; };
   function buka(nama) {

@@ -13,6 +13,9 @@ window.PORTAL_CONFIG = {
   // URL Shortener: script Google tersendiri, dan alamat yang dibagikan. Ganti alamat di sini kalau pindah domain; link lama tetap berlaku.
   link: { skrip: "https://script.google.com/macros/s/AKfycbzhdnl6RSgkGXwS9oNb9uo9fLIe9AvlponHQ3v20BLgRaq78-ZpMLN7Dii-JM9StF1QMg/exec", alamat: "https://prasarana-tj.github.io/s/", rilisQr: "1" },
 
+  // Transmital: script Google tersendiri, berjalan sebagai pemilik folder kirimannya. Dipakai menu Transmital dan halaman konsultan (kirim.html).
+  transmital: { skrip: "https://script.google.com/macros/s/AKfycbwwyp9koQcZa_KaN6Hk8HMgCcV00sSo15lvY5EAcyut2PeW2KcbPxu3kxzhQwPLUnnnCw/exec" },
+
   // Cadangan lewat SharePoint, menunggu izin baca dari TI. Untuk memakainya, kosongkan skrip di atas.
   // Isi daftar dengan "Portal" bila kartu di beranda diatur dari List SharePoint.
   sharepoint: {
