@@ -28,7 +28,7 @@
   // Dipakai selama daftar di SharePoint masih kosong atau belum bisa dibaca.
   const BAWAAN = [
     { izin: "halte", Title: "Voice of Halte", Keterangan: "Suara pelanggan tentang halte di media sosial", Tautan: location.origin + location.pathname + "?d=halte" },
-    { izin: "absensi", Title: "Rekap absensi", Keterangan: "Jam masuk, jam pulang, dan absen yang perlu dikoreksi", Tautan: location.origin + location.pathname + "?d=absensi" },
+    { izin: "absensi", Title: "Rekap absensi", Keterangan: "Ketepatan waktu, koreksi, cuti, lembur, dan absen yang perlu ditindak", Tautan: location.origin + location.pathname + "?d=absensi" },
     { izin: "timesheet", Title: "Timesheet magang", Keterangan: "Laporan harian pemagang dan tinjauan pembimbing", Tautan: "https://prasarana-tj.github.io/timesheet-maganghub/" }
   ];
   let orang = null, status = null;
@@ -98,7 +98,7 @@
   function terimaStatus(s) {
     status = s; Masuk.tandai(Boolean(s.terdaftar && s.izin?.timesheet)); if (!s.terdaftar) sessionStorage.removeItem("portal-izin"); else sessionStorage.setItem("portal-izin", JSON.stringify({ milik: orang.email, s }));
     if (orang.jenis === "kode") { orang.nama = s.nama; orang.email = s.email; tandaiAkun(); }
-    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-absensi").hidden = !s.izin?.absensi; $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
+    $("#nav-halte").hidden = !s.izin?.halte; $("#nav-absensi").hidden = !s.izin?.absensi; if (s.izin?.absensi) Absensi.siapkan(); $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
   }
   const jumlahAjuan = n => { $("#nav-akses").textContent = "Akses portal" + (n ? ` (${n})` : ""); };
 
