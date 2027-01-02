@@ -266,6 +266,6 @@
       };
     },
     // Dipakai profil halte: nama pekerjaan dan keadaannya hari ini.
-    async ringkas() { await ambil(); const kini = hariIni(); return data.proyek.map(p => { const s = nilai(p, kini); return { n: p.n, st: STATUS[s[0]][0], ket: s[1] }; }); }
+    async ringkas() { await ambil(); const kini = hariIni(); return data.proyek.map(p => { const s = nilai(p, kini); return { n: p.n, s: s[0], st: STATUS[s[0]][0], ket: s[1] }; }); }
   };
 })();

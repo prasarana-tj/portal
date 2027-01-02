@@ -215,12 +215,11 @@
     siapkanAlat() { siapkanAlat().catch(() => {}); },
     siapkanData(c) { if (c.skrip) ambil(c).catch(() => {}); },
     terbuka: () => terpasang,
-    // Untuk Beranda: empat halte dengan akun netizen terbanyak, dan tanggal akhir datanya.
-    async cuplikan(c) {
-      const d = await ambil(c), atas = tabel(d.titik).map(t => ({ nama: t.titik, akun: Number(t.netizen) || 0 })).filter(t => t.akun).sort((a, b) => b.akun - a.akun).slice(0, 4);
-      if (!atas.length) throw new Error("DATA_RUSAK");
-      return { atas, sampai: (String(d.teks.badan).match(/sampai (\d{1,2} [A-Z][a-z]+ \d{4})/) || [])[1] || "" };
-      },
+    // Untuk peta di Beranda: garis koridor, jumlah akun netizen per halte, dan tanggal akhir datanya.
+    async peta(c) {
+      const d = await ambil(c);
+      return { garis: tabel(d.koridor).flatMap(k => k.jalur.split(";").map(s => s.split(" ").map(p => p.split(",").map(Number)))), akun: new Map(tabel(d.titik).map(t => [t.titik, +t.netizen || 0])), sampai: (String(d.teks.badan).match(/sampai (\d{1,2} [A-Z][a-z]+ \d{4})/) || [])[1] || "" };
+    },
     // Untuk profil halte: ringkasan, kapasitas, dan laporan pelanggan. Halte bisa tercatat dengan nama lain di sini.
     async tentang(c, nama) {
       const d = await ambil(c), isi = id => d[id] ? tabel(d[id]) : [], satu = id => nama.map(n => isi(id).find(r => r.titik === n)).filter(Boolean).pop();

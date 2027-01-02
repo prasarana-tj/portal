@@ -64,7 +64,7 @@
     const w = $("#daftar"); w.replaceChildren();
     const urut = [...(baris.length ? baris : BAWAAN)].filter(b => !b.izin || status?.izin[b.izin]).sort((a, b) => (a.Urutan ?? 99) - (b.Urutan ?? 99));
     if (!urut.length) { w.append(el("p", "Belum ada dashboard untuk akun Anda. Hubungi pengelola portal.", "kosong kartu")); return; }
-    const lain = el("div", "", "lain"), grup = el("div", "", "vis-grup");
+    const lain = el("div", "", "lain");
     for (const b of urut) {
       const u = tautan(b.Tautan), k = el(u ? "a" : "div", "", "kartu menu"), dalamPortal = u && u.startsWith(location.origin + location.pathname);
       if (u) k.href = u;
@@ -73,10 +73,9 @@
       if (u && !dalamPortal) judul.append(el("span", " (terbuka di tab baru)", "baca"));
       const ket = [b.Kondisi, tanggal(b.DataPer)].filter(Boolean).join(" · "); if (ket) isi.append(el("p", ket, "ket"));
       k.append(ikon(b.ikon || b.izin), isi); if (u) k.append(el("span", dalamPortal ? "›" : "↗", "panah"));
-      if (PORTAL_CONFIG.skrip && Beranda.punya(b.izin)) grup.append(...Beranda.kartu(b, ikon, buka)); else lain.append(k);
+      lain.append(k);
     }
-    if (grup.children.length) { w.append(grup); Beranda.tempo(w, status.izin); }
-    if (lain.children.length) w.append(lain);
+    if (PORTAL_CONFIG.skrip) Beranda.gambar(w, { status, ikon, buka, pergi: u => { history.pushState(null, "", u); arahkan(); }, menu: lain }); else w.append(lain);
   }
 
   const gagalData = e => { pesan(...(GALAT[e.message] || ["Data belum bisa dimuat", "Periksa koneksi, lalu muat ulang halaman ini."]));
@@ -155,6 +154,9 @@
   }
 
   function tandaiAkun() {
+    // Sapaan menurut jam di Jakarta, apa pun zona waktu perangkatnya.
+    const kini = new Date(), jam = +kini.toLocaleString("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Jakarta" });
+    $("#sapa").textContent = `Selamat ${jam < 11 ? "pagi" : jam < 15 ? "siang" : jam < 18 ? "sore" : "malam"}${orang.nama ? ", " + orang.nama.split(" ")[0] : ""}. ${kini.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jakarta" })}`;
     $("#nama").textContent = $("#nama-lengkap").textContent = orang.nama; $("#email").textContent = orang.email; $("#akun").hidden = !orang.nama;
     const kata = orang.nama.split(/[^\p{L}]+/u).filter(Boolean); $("#inisial").textContent = ((kata[0] || "?")[0] + (kata.length > 1 ? kata[kata.length - 1][0] : "")).toUpperCase();
     $("#akun summary").setAttribute("aria-label", "Akun " + orang.nama);
@@ -169,7 +171,7 @@
     if (orang.jenis === "kode") { orang.nama = s.nama; orang.email = s.email; tandaiAkun(); }
     $("#nav-halte").hidden = !s.izin?.halte; $("#nav-absensi").hidden = !s.izin?.absensi; if (s.izin?.absensi) Absensi.siapkan(); $("#nav-pekerjaan").hidden = !s.izin?.pekerjaan; if (s.izin?.pekerjaan) Pekerjaan.siapkan(); $("#nav-tugas").hidden = !s.izin?.tugas; if (s.izin?.tugas && !Tugas.adaData()) Tugas.siapkan(n => { $("#nav-tugas").textContent = "Tugas" + (n ? ` (${n})` : ""); }); $("#nav-gambar").hidden = $("#nav-datahalte").hidden = !s.terdaftar; if (s.terdaftar) DataHalte.siapkan(s.izin); $("#nav-akses").hidden = !s.kelola; if (s.kelola && !tertaut) { tertaut = true; Akses.tautanTimesheet($("#ke-timesheet"), orang); } jumlahAjuan(s.ajuan);
   }
-  const jumlahAjuan = n => { $("#perlu").hidden = !n; $("#perlu span").textContent = `${n} permintaan akses menunggu`; $("#nav-akses").textContent = "Akses portal" + (n ? ` (${n})` : ""); };
+  const jumlahAjuan = n => { Beranda.ajuan(n || 0); $("#nav-akses").textContent = "Akses portal" + (n ? ` (${n})` : ""); };
 
   async function dalam() {
     tandaiAkun(); Akses.saatAjuanBerubah(jumlahAjuan);
@@ -183,7 +185,7 @@
       setTimeout(() => { salin.textContent = "Salin alamat login"; }, 2500);
     });
     addEventListener("popstate", arahkan);
-    for (const n of document.querySelectorAll("#nav a, #ke-beranda, #perlu")) n.addEventListener("click", buka(n.href));
+    for (const n of document.querySelectorAll("#nav a, #ke-beranda")) n.addEventListener("click", buka(n.href));
     Halte.siapkanData(PORTAL_CONFIG);
     try { const v = JSON.parse(localStorage.getItem("portal-izin")); if (v && orang.tanda && v.milik === orang.tanda) terimaStatus(v.s); } catch {}
     const inti = () => JSON.stringify(status && [status.terdaftar, status.kelola, status.izin]), awal = inti(), tampil = arahkan();

@@ -157,6 +157,9 @@
     // Dipakai Voice of Halte: alamat profil untuk nama halte, atau null bila tidak ada.
     // Luas menurut Master Data Halte bila berbeda dengan Voice of Halte.
     async luasLain(n) { await ambilLuas(); const h = cariHalte(n); return h && h.luas && beda(h) ? m2(h.luas) : null; },
+    // Dipakai peta di Beranda: letak dan luas tiap halte, dan pekerjaan yang menyebut namanya.
+    async peta() { await ambil(); return data.halte.map(h => ({ n: h.n, lain: h.lain, luas: h.luas, xy: (h.b.find(b => b.j === "Halte" && b.xy) || h.b.find(b => b.xy))?.xy })); },
+    async pekerjaan() { const [, l] = await Promise.all([ambil(), Pekerjaan.ringkas()]), m = new Map(); for (const p of l) for (const h of sebut(p.n)) m.set(h.n, [...(m.get(h.n) || []), p]); return m; },
     async alamat(n) { await ambil(); const h = cariHalte(n); return h ? alamat(h.n) : null; }, ke
   };
 })();
