@@ -72,7 +72,7 @@ window.Beranda = (() => {
         const puncak = l.nilai(isi[0] || {}) || 1;
         daftar.replaceChildren(el("h3", l.judul), el("ol", isi.slice(0, 6).map(h => { const a = link([el("span", h.n), el("b", [l.rata ? el("i", null, "po-" + l.warna(h)) : "", l.pendek(h)])], alamat("data-halte&h=" + encodeURIComponent(h.n))); if (!l.rata) a.append(Pola.gaya(el("i", null, "po-" + l.warna(h)), { width: l.nilai(h) / puncak * 100 + "%" }));
           const t = titik.find(x => x.h === h); for (const j of ["pointerenter", "focus"]) a.addEventListener(j, () => sebut(t)); a.addEventListener("pointerleave", () => sebut(null)); return el("li", a); })),
-          link(lapis === "suara" ? "Buka Voice of Halte" : lapis === "kerja" ? "Buka Pekerjaan" : "Buka Data halte", alamat({ suara: "halte", kerja: "pekerjaan&bagian=proyek", luas: "data-halte" }[lapis]), "semua"));
+          link(lapis === "suara" ? "Buka Voice of Halte" : lapis === "kerja" ? "Buka Monitoring" : "Buka Data halte", alamat({ suara: "halte", kerja: "pekerjaan&bagian=proyek", luas: "data-halte" }[lapis]), "semua"));
         sebut(null);
       }
       alat.replaceChildren(...(ada.length > 1 ? ada : []).map(x => { const b = el("button", LAPIS[x].nama, "", { type: "button", "data-l": x }); b.addEventListener("click", () => { lapis = x; gambar(); }); return b; }));
@@ -106,7 +106,7 @@ window.Beranda = (() => {
   function ringkasan(w) {
     const { izin } = K.status, l = [];
     if (izin.pekerjaan) l.push(
-      kartu("pekerjaan", "Pekerjaan", "pekerjaan&bagian=proyek", async () => { const { bagian } = await kerja(), n = bagian.find(b => b.kunci === "jalan").n; return [angka(des(n), `sedang berjalan dari ${des(bagian.reduce((a, b) => a + b.n, 0))} pekerjaan`), pita(bagian)]; }),
+      kartu("pekerjaan", "Monitoring", "pekerjaan&bagian=proyek", async () => { const { bagian } = await kerja(), n = bagian.find(b => b.kunci === "jalan").n; return [angka(des(n), `sedang berjalan dari ${des(bagian.reduce((a, b) => a + b.n, 0))} pekerjaan`), pita(bagian)]; }),
       kartu("kpi", "Capaian KPI", "pekerjaan&bagian=kpi", async () => { const { kpi } = await kerja(); return [angka(des(kpi.nilai / kpi.bobot * 100, 0) + "%", `bobot ${BULAN[kpi.bulan]} ${kpi.tahun} tercapai`), kolom(kpi.isi.map(x => ({ ...x, label: x.label[0] })), { atas: 100, sorot: kpi.bulan, teks: x => des(x, 0) }), `Per bulan ${kpi.tahun}, persen dari bobot bulan itu`]; }));
     if (izin.tugas) l.push(kartu("tugas", "Tugas tim", "tugas", async () => { const t = await tugas(); return [angka(des(t.angka), t.teks), t.angka ? pita(t.bagian) : el("p", "Semua tugas sudah selesai.", "ket")]; }));
     if (l.length) w.append(el("div", l, "vis-grup"));
