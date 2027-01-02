@@ -7,6 +7,7 @@
     ["halte", "Voice of Halte", "Dashboard suara pelanggan tentang halte"],
     ["komentar", "Isi komentar pelanggan", "Teks asli komentar di Voice of Halte"],
     ["timesheet", "Timesheet (pembimbing)", "Meninjau laporan semua pemagang"],
+      ["absensi", "Rekap absensi", "Hanya absensinya sendiri"],
     ["pekerjaan", "Pekerjaan prasarana", "Jadwal proyek dan KPI, tanpa nilai rupiah"],
     ["anggaran", "Anggaran", "Nilai RKA di Pekerjaan prasarana"]
   ];
